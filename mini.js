@@ -59,7 +59,7 @@ function baseCellText(g,i,t){
   switch(g.mode){
     case 'paint':return done?'已撒':'畦土';
     case 'slice':case 'avoid':return done?'剪好了':pos<Math.min(goal,5)?g.label:(pos%2?'留果枝':'主蔓');
-    case 'memory':return g.marks.includes(i)?'完成':t<rules.memoryShow&&pos<4?'記 '+(pos+1):g.label+' '+(i+1);
+    case 'memory':return g.marks.includes(i)?'完成':t<rules.memoryShow?(pos<4?'記 '+(pos+1):(g.kind==='prune'?'側芽':g.label)):g.label+' '+(i+1);
     case 'order':case 'trail':return done?'完成':pos<goal?(g.mode==='order'?'順序 '+(pos+1):(pos===g.stage?'◎ ':'○ ')+(pos+1)):'·';
     case 'find':return i===right?g.label:({select:'端正幼果',poll:'未開花苞',tie:'已固定',water:'正常水滴',seal:'壓好的膜',mildew:'健康葉',prune:'主蔓'})[g.kind]||'正常';
     case 'node':return i===g.sequence[0]?'第 25 節':'第 '+(16+pos)+' 節';
