@@ -4,6 +4,10 @@ const StageMini=(()=>{
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const sequence=()=>shuffle(Array.from({length:9},(_,i)=>i));
+ const bottomUpSequence=()=>{
+  const pick=a=>shuffle(a),base=[...pick([6,7,8]).slice(0,2),...pick([3,4,5]).slice(0,2),...pick([0,1,2]).slice(0,2)];
+  return [...base,...pick([0,1,2,3,4,5,6,7,8]).filter(x=>!base.includes(x))];
+ };
  let g=null, frame=0, held=false,lastCell=-1,done=null, host=null, state={step:'arc',daily:{}}, miniTimer=0, jobCache={};
  const T={targets:rules.jobTargets,decoys:rules.jobDecoys}; // M-1、M-2 既有原型目標
  // 以下為舊打工模組的局部相容介面，不讀寫逐日存檔
@@ -129,8 +133,13 @@ function drawArc(g,t){
   }
   for(let i=0;i<9;i++){
     const x=i%3*120,y=Math.floor(i/3)*105,word=cellText(g,i,t);
-    c.fillStyle=g.marks.includes(i)?'#A8D175':i===g.selected?'#FAC93C':'#FFF4CC';c.fillRect(x+3,y+3,114,99);
-    if(word){drawFieldIcon(c,g,word,x+60,y+34);label(word,x+60,y+76,word.length>6?14:19);}
+    const active=g.mode==='trail'&&!g.marks.includes(i)&&g.sequence.indexOf(i)===g.stage;
+    c.fillStyle=g.marks.includes(i)?'#A8D175':(i===g.selected||active)?'#FAC93C':'#FFF4CC';c.fillRect(x+3,y+3,114,99);
+    if(active){
+      c.strokeStyle='#3D9257';c.lineWidth=3;c.strokeRect(x+4.5,y+4.5,111,96);
+      dot(x+60,y+32,12,'#3BB254');label('↑',x+60,y+38,16,'#FFFFFF');
+    }
+    if(word){if(!active)drawFieldIcon(c,g,word,x+60,y+34);label(word,x+60,y+76,word.length>6?14:19);}
   }
 }
 
@@ -299,7 +308,7 @@ function hit(slot) {
    }
    if(g.mode==='avoid'&&g.kind==='bud2')return g.marks.includes(i)?'剪好了':pos<Math.min(g.goal,5)?'側芽':pos%2?'第11～15節結果枝':'主蔓';
    if(g.mode==='slice'&&g.kind==='homeWeed')return g.marks.includes(i)?'拔好了':pos<Math.min(g.goal,5)?'雜草':'瓜苗';
-   if(['order','trail'].includes(g.mode)&&word!=='·'&&word!=='完成')return word.replace('順序 ',g.label+' ').replace('◎ ',g.label+' ').replace('○ ',g.label+' ');
+   if(['order','trail'].includes(g.mode)&&word!=='·'&&word!=='完成')return word.replace('順序 ',g.label+' ').replace('◎ ','◎ '+g.label+' ').replace('○ ',g.label+' ');
    return word;
  }
  function score(g){
@@ -404,7 +413,7 @@ function hit(slot) {
    const [kind,mode]=spec.mode.split('/');
    const base=kind==='feed'&&mode==='timing'?rules.pourAttempts:rules.targets[mode]||1,goal=(spec.hp?Math.max(1,Math.round(base*spec.hp/rules.bossBase)):base)+(mode==='flash'?spec.extra||0:0);
    const duration=spec.hp?rules.bossSeconds:rules.seconds*rules.difficultyTime[(spec.difficulty||3)-1];
-   g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
+   g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:kind==='vine'&&['trail','order'].includes(mode)?bottomUpSequence():sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
    state.daily.arc=g;
    host.innerHTML=(g.hp?'<div class="fight-portrait">'+StageArt.boss(kind==='snail'?'B-1':kind==='bud2'?'B-3':'B-5')+'</div><div class="fightStatus"><div class="hp"><i id="fightHp"></i></div><span id="fightHpText">'+g.hp+' HP</span></div>':'')+'<div class="arcStatus"><b id="arcClock"></b><b id="arcScore"></b></div><canvas id="farmCanvas" width="360" height="320" aria-label="'+escapeHTML(spec.title)+'"></canvas><p id="arcToast" aria-live="polite"></p>';
    const canvas=document.getElementById('farmCanvas');canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',pointer);for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,()=>{held=false;lastCell=-1});tick();
