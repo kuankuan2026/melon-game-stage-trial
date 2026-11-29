@@ -112,7 +112,9 @@ function checkHealth(){
  });
  if(!low.length)return false;
  const zero=low.some(key=>values[key]===0);
- if(s.rescueUsed<R.rescueCount){s.rescueKeys=low;s.rescueReturn=s.view;screen('rescue');return true}
+ if(s.planted&&s.leaves<=0){plantFailure();return true}
+ const canRecover=low.some(key=>key!=='leaves');
+ if(canRecover&&s.rescueUsed<R.rescueCount){s.rescueKeys=low;s.rescueReturn=s.view;screen('rescue');return true}
  if(zero){plantFailure();return true}
  return false;
 }
@@ -125,12 +127,13 @@ function begin(){
 function grow(n){if(!s.broken)delta({leaves:n})}
 function beginStage(){
  if(s.stage===2&&s.fruitNode==null)s.fruitNode=rand(...R.artResultNodes);
- const before=measure();s.leggy=false;s.snailBite=false;s.flags={};s.jobUsed=0;s.queue=[...D.stages[s.stage].fixed];s.idx=0;s.triggered=false;s.stageGrowthDone=false;s.task=null;s.spec=null;s.result=null;s.boss=null;s.rescueKeys=null;s.stageStart=measure();s.stagePlant=copy({vigor:s.vigor,root:s.root,leaves:s.leaves,leafSize:s.leafSize,cap:s.cap,pests:s.pests,disease:s.disease,weed:s.weed,virus:s.virus,stage:s.stage,fruit:s.fruit,fruitNode:s.fruitNode,training:s.training,planted:s.planted,doubleStarted:s.doubleStarted,broken:s.broken});
+ const before=measure();s.leggy=false;s.snailBite=false;s.flags={};s.jobUsed=0;s.queue=[...D.stages[s.stage].fixed];s.idx=0;s.triggered=false;s.stageGrowthDone=false;s.task=null;s.spec=null;s.result=null;s.boss=null;s.rescueKeys=null;s.stageStart=measure();
  delta(s.deferred);s.deferred={pests:0,disease:0};s.weed=clamp(s.weed+R.weedGrowth,R.weedStart,R.weedMax);
  if(s.training==='double')delta({disease:R.doubleDisease});
  if(s.stage===0){s.flags.snail=Math.random()<R.snailChance}
  s.flags.pestAtStart=s.pests>=R.pestTrigger;s.flags.diseaseAtStart=s.disease>=R.diseaseTrigger;
  if(s.stage===1)grow(D.seasons[s.season][3]*R.leafPerDay);
+ s.stagePlant=copy({vigor:s.vigor,root:s.root,leaves:s.leaves,leafSize:s.leafSize,cap:s.cap,pests:s.pests,disease:s.disease,weed:s.weed,virus:s.virus,stage:s.stage,fruit:s.fruit,fruitNode:s.fruitNode,training:s.training,planted:s.planted,doubleStarted:s.doubleStarted,broken:s.broken});
  s.view='period';s.checkpoint=snapshot();save();render();
 }
 function retry(){
@@ -189,7 +192,7 @@ function taskMini(id,option){
   else if(option==='prune')setMini('mildew/find','巡葉摘病葉','找出有白粉病斑的葉片。','病斑');
   else setMini('protect/paint','噴到葉背','掃過每片葉背，不要漏噴。','葉背');
  }else if(id==='C-3'){
-  let mode=R.weedForms[clamp(s.weed-1,0,R.weedForms.length-1)];setMini('homeWeed/'+mode,'除草','清除雜草，保留瓜苗。','雜草');
+  let mode=R.weedForms[clamp(s.weed-1,0,R.weedForms.length-1)];setMini('homeWeed/'+mode,'除草',s.stage>=1?'清除雜草，保留瓜株。':'清除雜草，保留瓜苗。','雜草');
  }else if(id==='C-5'){
   if(s.jobUsed>=R.jobLimit)return;s.jobUsed++;s.jobLast=option;setMini('job/job',StageMini.jobNames[option],'完成打工，依表現領工資。','',0,option);
  }
@@ -234,7 +237,8 @@ function chooseBag(i){
  const id=s.fertId,spec=F[id];
  if(i<0){s.flags[id]='skip';simpleResult('這次不施肥',spec.lesson);return}
  if(!pay(F.price))return;
- s.bag=s.options[i];s.flags[id]=classify(id,s.bag);setMini(spec.mode,spec.title,spec.hint,id==='FZ-1'?'畦土':id==='FZ-4'?'肥量':'肥料');
+ const hint=id==='FZ-4'?'紅點落在綠區時點一下抓時機，共 '+R.pourAttempts+' 次。':spec.hint;
+ s.bag=s.options[i];s.flags[id]=classify(id,s.bag);setMini(spec.mode,spec.title,hint,id==='FZ-1'?'畦土':id==='FZ-4'?'肥量':'肥料');
 }
 function fold(){
  if(s.broken||Math.random()>=R.breakChance)return '';
@@ -335,12 +339,12 @@ function advanceStage(){
 function rescue(yes){
  if(s.view!=='rescue')return;
  const before=measure();
+ const recoverable=(s.rescueKeys||[]).filter(key=>key!=='leaves');
  if(yes){
-  const recoverable=s.rescueKeys.filter(key=>key!=='leaves');
   if(!recoverable.length||!pay(R.rescuePrice))return;
   for(const key of recoverable)s[key]=key==='vigor'?Math.min(s.cap,R.rescueTo):R.rescueTo;
  }
- s.rescueUsed++;
+ if(recoverable.length)s.rescueUsed++;
  note('C-6',yes?'緊急補救':'放棄補救',before,null);
  const ret=s.rescueReturn;s.rescueKeys=null;s.rescueReturn=null;
  if(s.vigor<=0||s.root<=0||(s.planted&&s.leaves<=0)){plantFailure();return}
@@ -359,7 +363,7 @@ function changes(c,includeHidden=false,precise=false){
 function ranked(count,stageOnly=false){
  const log=s.log.filter(x=>Object.keys(x.changes).length>0&&(!stageOnly||x.stage===s.stage));
  const best=log.filter(x=>x.impact>0).sort((a,b)=>b.impact-a.impact).slice(0,count),worst=log.filter(x=>x.impact<0).sort((a,b)=>a.impact-b.impact).slice(0,count);
- const list=(a)=>a.length?a.map(x=>'<div class="decision"><b>'+esc(x.title)+'</b><small>'+esc(x.score==null?'':x.score+' 分　')+esc(x.detail||Object.entries(x.changes).map(([k,v])=>labels[k]+' '+(v>0?'↑':'↓')).join('、'))+'</small></div>').join(''):p('本階段無明顯變化');
+ const list=(a)=>a.length?a.map(x=>'<div class="decision"><b>'+esc(x.title)+'</b> <small>'+esc(x.score==null?'':x.score+' 分　')+esc(x.detail||Object.entries(x.changes).map(([k,v])=>labels[k]+' '+(v>0?'↑':'↓')).join('、'))+'</small></div>').join(''):p('本階段無明顯變化');
  return '<h3>幫最多的決定</h3>'+list(best)+'<h3>傷最大的決定</h3>'+list(worst);
 }
 function taskView(){
@@ -383,7 +387,7 @@ function taskView(){
 }
 function bossView(outcome=false){
  const b=D.bosses[s.boss.id],hp=s.boss.hp,score=s.boss.score;
- return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:hp/R.bossMax)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
+ return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:1)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
 }
 function render(){
  stopTimer();
@@ -409,9 +413,8 @@ function render(){
  }else if(s.view==='rescue'){
   const leafWarning=s.rescueKeys.includes('leaves');
   const canRecover=s.rescueKeys.some(key=>key!=='leaves');
-  h+=heading('植株警訊','瓜苗撐不住了')+field()+speech('zucchini',s.rescueKeys.map(k=>labels[k]).join('、')+'太低，這局還有一次補救機會。')+(s.rescueKeys.includes('vigor')&&s.cap<R.rescueTo?p('這個階段的生長勢最多補到 '+s.cap+'。'):'')+(leafWarning?p(s.broken?'藤折斷後，這株不會再長新葉。':s.leaves===0?'葉子已經掉光了。':'葉面積會隨自然長葉慢慢恢復。'):'')
-   +(canRecover?htmlButton('補救　◉ '+R.rescuePrice,'rescueYes',s.coins<R.rescuePrice):'')
-   +p('先略過也會用掉這局的補救機會。')+htmlButton('先不補救','rescueNo',false,true);
+  h+=heading('植株警訊','瓜苗撐不住了')+field()+speech('zucchini',s.rescueKeys.map(k=>labels[k]).join('、')+(canRecover?'太低，這局還有一次補救機會。':'太低，無法用金幣補救。'))+(s.rescueKeys.includes('vigor')&&s.cap<R.rescueTo?p('這個階段的生長勢最多補到 '+s.cap+'。'):'')+(leafWarning?p(s.broken?'藤折斷後，這株不會再長新葉。':s.leaves===0?'葉子已經掉光了。':'葉面積會隨自然長葉慢慢恢復。'):'')
+   +(canRecover?htmlButton('補救　◉ '+R.rescuePrice,'rescueYes',s.coins<R.rescuePrice)+p('先略過也會用掉這局的補救機會。')+htmlButton('先不補救','rescueNo',false,true):htmlButton('繼續','rescueNo',false,true));
  }else if(s.view==='stageEnd'){
   const c=s.stageResults.at(-1).changes;
   h+=heading('階段結算',stage.name+'・完成')+'<div class="compare"><div><small>階段開始</small>'+StageArt.plant(s.stagePlant)+'</div><div><small>現在</small>'+StageArt.plant(s)+'</div></div>'+bars()+changes(c)+ranked(1,true)+p(s.stageComment??'瓜苗還在努力，下一段要更用心。')+'<div class="capNotice">生長勢上限提升</div>'+htmlButton(s.stage===2?'看試玩結果':D.stages[s.stage+1].name+'・下一關','advance');
@@ -419,7 +422,41 @@ function render(){
   const c={};for(const r of s.stageResults)for(const [k,v] of Object.entries(r.changes))c[k]=(c[k]||0)+v;if(s.fail&&s.stageResults.length<=s.stage){for(const [k,v] of Object.entries(measure()))c[k]=(c[k]||0)+v-s.stageStart[k];}
   h+=heading(s.fail?'本局結束':'試玩完成',s.fail?s.fail.reason:'瓜坐住了！')+field()+(s.fail?speech('zucchini',s.fail.reason)+lesson(s.fail.teaching):p('你已經通過幼苗、抽藤、授粉三關。'))+p('著果：'+(s.fruit===true?'成功':s.fruit===false?'未著果':'尚未進入著果判定'))+changes(c,false)+ranked(2)+p('正式版敬請期待')+(s.fail?htmlButton('從該階段開頭重來','retry',s.retryUsed>=R.retryCount||!s.checkpoint):'')+htmlButton('重新開始','home',false,true);
  }
- app.innerHTML=h;app.dataset.screen=s.view;StageArt.mount(app);renderDebug();
+ app.innerHTML=h;app.dataset.screen=s.view;StageArt.mount(app);polishPlants(app);renderDebug();
+}
+function polishPlants(root){
+ if(!root?.querySelectorAll)return;
+ for(const c of root.querySelectorAll('canvas.plant-pixels[data-plant]')){
+  const ctx=c.getContext?.('2d');if(!ctx||!c.width||!c.height)continue;
+  let info={};try{info=JSON.parse(c.dataset.plant)}catch{}
+  const w=c.width,h=c.height,soilY=h-10;
+  ctx.imageSmoothingEnabled=false;
+  const drawSoil=hole=>{
+   ctx.fillStyle='#1A1A1A';ctx.fillRect(0,soilY-1,w,1);
+   ctx.fillStyle='#8B6B3D';ctx.fillRect(0,soilY,w,h-soilY);
+   ctx.fillStyle='#5E4528';
+   for(let x=6;x<w;x+=14)ctx.fillRect(x,soilY+2,4,2);
+   for(let x=12;x<w;x+=18)ctx.fillRect(x,soilY+6,5,2);
+   if(hole){
+    ctx.fillStyle='#1A1A1A';ctx.fillRect(72,soilY-1,16,4);
+    ctx.fillStyle='#5E4528';ctx.fillRect(73,soilY,14,3);
+   }
+  };
+  if(!info.leaves){ctx.clearRect(0,0,w,h);drawSoil(true);continue}
+  const d=ctx.getImageData(0,0,w,h).data;
+  let maxY=-1;
+  for(let y=h-1;y>=0&&maxY<0;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){maxY=y;break}
+  if(maxY>=0){
+   const shift=Math.max(0,soilY-maxY);
+   if(shift>0){
+    const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+    tmp.getContext('2d').drawImage(c,0,0);
+    ctx.clearRect(0,0,w,h);drawSoil(false);ctx.drawImage(tmp,0,shift);
+   }else{
+    ctx.globalCompositeOperation='destination-over';drawSoil(false);ctx.globalCompositeOperation='source-over';
+   }
+  }
+ }
 }
 function renderDebug(){
  if(!debug||!s){debugEl.innerHTML='';return}
@@ -429,7 +466,7 @@ function renderDebug(){
 function play(){
  app.dataset.screen='playing';
  if(!s.spec)return;markSeen('help:'+s.spec.mode);s.view='playing';save();
- app.innerHTML=header()+heading(D.stages[s.stage].name,s.spec.title)+'<div id="miniHost"></div>';
+ app.innerHTML=header()+(s.spec.job?'':heading(D.stages[s.stage].name,s.spec.title))+'<div id="miniHost"></div>';
  StageMini.start(document.getElementById('miniHost'),s.spec,settleScore);
 }
 function action(id){
