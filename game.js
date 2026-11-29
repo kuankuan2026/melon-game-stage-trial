@@ -17,15 +17,18 @@ function markSeen(key){seen[key]=(seen[key]||0)+1;write(settingsKey,seen)}
 function save(){if(s)write(D.saveKey,s)}
 function restore(){
  const saved=read(D.saveKey,null);
- if(saved?.version!==D.version)return null;
+ if(!saved||typeof saved!=='object'||saved.version!==D.version)return null;
+ const valid=st=>st&&typeof st==='object'&&Number.isInteger(st.stage)&&D.stages[st.stage]&&Number.isInteger(st.cultivar)&&D.cultivars[st.cultivar]&&Number.isInteger(st.season)&&D.seasons[st.season]&&typeof st.view==='string'&&Array.isArray(st.stageResults)&&Array.isArray(st.log);
+ if(!valid(saved))return null;
+ if(saved.checkpoint&&!valid(saved.checkpoint))saved.checkpoint=null;
  for(const state of [saved,saved.checkpoint]){
   if(!state)continue;
   if(state.leafSize==null){
    state.leafSize=R.leafSizeInitial;
-   if(state.stagePlant)state.stagePlant.leafSize=R.leafSizeInitial;
+   if(state.stagePlant&&typeof state.stagePlant==='object')state.stagePlant.leafSize=R.leafSizeInitial;
    const factor=R.leafSizeInitial/leafLimit(state)/R.leafSizeReference*R.fieldMax;
    for(const values of [state.stageStart,state.taskBefore,state.result?.changes,
-     ...state.stageResults.map(result=>result.changes),...state.log.map(entry=>entry.changes)]){
+     ...state.stageResults.map(result=>result?.changes),...state.log.map(entry=>entry?.changes)]){
     if(values?.leaves!=null)values.leaves=round(values.leaves*factor);
    }
   }
@@ -433,7 +436,7 @@ function action(id){
  const [cmd,arg]=id.split(':');
  if(cmd==='variety'){setup.cultivar=+arg;render();return}
  if(cmd==='begin'){begin();return}
- if(cmd==='resume'){s=restore();if(s.view==='playing')s.view='ready';if(s.stage===2&&s.fruitNode==null){s.fruitNode=rand(...R.artResultNodes);save()}render();return}
+ if(cmd==='resume'){s=restore();if(!s){render();return}if(s.view==='playing')s.view='ready';if(s.stage===2&&s.fruitNode==null){s.fruitNode=rand(...R.artResultNodes);save()}render();return}
  if(cmd==='home'){StageMini.stop();stopTimer();s=null;write(D.saveKey,null);render();return}
  if(!s)return;
  if(cmd==='next'){if(s.view==='period'&&!checkHealth())next();}else if(cmd==='option')taskMini(s.task,arg);else if(cmd==='bag')chooseBag(+arg);else if(cmd==='ignore')ignore();
