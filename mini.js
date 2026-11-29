@@ -354,7 +354,7 @@ function hit(slot) {
    }else{
      let x=oscillate(g,t)*w;c.strokeStyle='#3D9257';c.lineWidth=6;c.beginPath();c.moveTo(180,32);c.lineTo(180,152);c.stroke();
      c.fillStyle='#3BB254';c.fillRect(w*(.5-rules.timingWidth),175,2*w*rules.timingWidth,42);
-     label('剪刀',x,163);circle(x,196,10,'#D96E68');label('準準剪在綠區',180,275);
+     label('剪刀',x,163);circle(x,196,10,'#D96E68');label('對準綠區剪下',180,275);
    }
  }
  function customTouch(g,x,y,down){
