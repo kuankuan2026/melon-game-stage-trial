@@ -12,9 +12,7 @@ const D = globalThis.StageData = {
      // 92、93列
     leafLimit:[25,40], seedLeaves:1, seedlingLeaves:4, leafPerDay:1, // 94列
      // 94列
-    scoreBands:[[90,2],[60,0],[30,-3],[0,-6]], // 階段關卡第 58 列：分數、一般數值
-    leafSizeInitial:1, leafSizeReference:1, // 1125b／階段關卡第 94 列：開局大小、面積基準（暫定）
-    leafSizeMin:.6, leafSizeMax:1.2, leafSizeGain:.6, // 1125b／階段關卡第 94 列：大小下限、上限、公式增幅（暫定）
+    scoreBands:[[90,2,1],[60,0,0],[30,-3,-1],[0,-6,-2]], // 58列：分數、一般數值、葉片
     bossMultiplier:2, lowScore:30, goodScore:90, autoTopScore:60, setHalf:.5, // 58列、ST-4、5-2
      tipGoodBonus:2, tipPoorLoss:3, tipBadLoss:6, decisionLeafWeight:2, // 5-2、58列；T字非數值，著果率依一般分數
     // 58列
@@ -23,7 +21,7 @@ const D = globalThis.StageData = {
     intro:3000, repeatIntro:1000, defeat:2000, feedback:2700, // 60、84～87列
      // 84～87列
     snailChance:.4, snailBiteChance:.2, // 蝸牛未抓時咬苗機率，逐日設定32列背景暫定
-    snailMiss:0, snailDamage:1, missingCost:20, missingPenalty:5, // 1-3、1-4：忽略蝸牛只透過 B-1 血量調整戰鬥目標
+    snailMiss:3, snailDamage:1, missingCost:20, missingPenalty:5, // 1-3、1-4
     breakChance:.3, breakLoss:[.1,.2,.3,.4,.5], // 102列
     pruneClean:10, pruneDisease:10, pruneVirus:10, pruneMissBelow:60, // 3-2；漏剪門檻暫定
     beePrice:100, beeBonus:10, beePoison:2, // 5-1、5-B
@@ -44,8 +42,6 @@ const D = globalThis.StageData = {
     timingWidth:.15, timingGap:.35, // 藤夾、倒肥停手操作暫定
     pourAttempts:4, // FZ-4
     beePoisonFirst:0, beePoisonSpacing:.15, // 5-1：藥滴自開場分散至戰鬥前段，出場節奏暫定
-    artSmallLeaf:.85, artLargeLeaf:1.1, // 美術安裝：大小葉顯示門檻（暫定）
-    artResultNodes:[11,15], // 美術安裝：由下往上的展示節位，日後改為玩家選擇
     virusVisible:40, // 階段關卡 95 列：病毒顯示門檻暫定
     targets:{paint:9,slice:5,avoid:5,memory:4,order:5,trail:5,timing:4,find:3,scale:2,balance:7,plane:10,flash:6,cut:4,wire:5,catch:6},
     difficultyTime:[1.1,1.05,1,.95,.9], // 品種難度 1～5；暫定
@@ -91,7 +87,7 @@ const D = globalThis.StageData = {
     '1-3':['補苗','seed/memory','記住要補苗的穴位','vigor'], // 1-3
     '1-4':['抓蝸牛','snail/find','掀葉找蝸牛','root'], // 1-4
     '3-1':['固定瓜藤','vine','引蔓、固定瓜藤','vigor'], // 3-1
-    '3-2':['摘除側芽','prune','剪掉側芽，保留主蔓','vigor'], // 3-2
+    '3-2':['摘除側芽','prune','剪掉側芽，保留主蔓','leaves'], // 3-2
     '3-3':['施肥','FZ-3'], '5-1':['授粉方式'], '5-2':['結果蔓摘心','fruitTip','保留結果蔓的葉片，剪掉頂芽','set','tstem'], '5-3':['施肥','FZ-4'], // 5-1～3
     'C-1':['防治：蟲'], 'C-2':['防治：病'], 'C-3':['除草'], 'C-5':['打工'], 'C-6':['補救']
   },
@@ -115,7 +111,7 @@ const D = globalThis.StageData = {
   },
   bosses:{
     'B-1':{name:'蝸牛大王',mode:'snail/flash',intro:'嘿嘿，剛種的嫩苗最好吃了。',win:'手電筒太亮了…我的眼睛…',lose:'明天晚上我還會再來～',lesson:'蝸牛晚上才出來，傍晚、晚上巡田最抓得到。',effects:['root','vigor'],hp:{caught:-20,plant:-10,ignored:30}}, // B-1
-    'B-3':{name:'徒長藤魔',mode:'bud2/avoid',intro:'藤長越多越好，對吧？',win:'我的側芽…全被剪光了…',lose:'嘿嘿，剩下的藤夠我長了。',lesson:'側芽不剪，養分全被藤搶走，瓜就沒得吃。',effects:['vigor'],hp:{prune:-20,classic:30,correct:-10,heal:10}}, // B-3
+    'B-3':{name:'徒長藤魔',mode:'bud2/avoid',intro:'藤長越多越好，對吧？',win:'我的側芽…全被剪光了…',lose:'嘿嘿，剩下的藤夠我長了。',lesson:'側芽不剪，養分全被藤搶走，瓜就沒得吃。',effects:['leaves','vigor'],hp:{prune:-20,classic:30,correct:-10,heal:10}}, // B-3
     'B-5':{name:'落花風妖',mode:'poll/wire',beeMode:'bee/catch',intro:'花開再多，我一口氣全吹掉。',win:'這朵花…居然坐住了…',lose:'呼～花都被我吹走啦！',lesson:'開花時氮太多、授粉沒做好，花就坐不住。',effects:[],hp:{tip:-10,classic:30,correct:-10}} // B-5
   }
 };
