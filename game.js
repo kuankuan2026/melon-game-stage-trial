@@ -127,12 +127,13 @@ function begin(){
 function grow(n){if(!s.broken)delta({leaves:n})}
 function beginStage(){
  if(s.stage===2&&s.fruitNode==null)s.fruitNode=rand(...R.artResultNodes);
- const before=measure();s.leggy=false;s.snailBite=false;s.flags={};s.jobUsed=0;s.queue=[...D.stages[s.stage].fixed];s.idx=0;s.triggered=false;s.stageGrowthDone=false;s.task=null;s.spec=null;s.result=null;s.boss=null;s.rescueKeys=null;s.stageStart=measure();s.stagePlant=copy({vigor:s.vigor,root:s.root,leaves:s.leaves,leafSize:s.leafSize,cap:s.cap,pests:s.pests,disease:s.disease,weed:s.weed,virus:s.virus,stage:s.stage,fruit:s.fruit,fruitNode:s.fruitNode,training:s.training,planted:s.planted,doubleStarted:s.doubleStarted,broken:s.broken});
+ const before=measure();s.leggy=false;s.snailBite=false;s.flags={};s.jobUsed=0;s.queue=[...D.stages[s.stage].fixed];s.idx=0;s.triggered=false;s.stageGrowthDone=false;s.task=null;s.spec=null;s.result=null;s.boss=null;s.rescueKeys=null;s.stageStart=measure();
  delta(s.deferred);s.deferred={pests:0,disease:0};s.weed=clamp(s.weed+R.weedGrowth,R.weedStart,R.weedMax);
  if(s.training==='double')delta({disease:R.doubleDisease});
  if(s.stage===0){s.flags.snail=Math.random()<R.snailChance}
  s.flags.pestAtStart=s.pests>=R.pestTrigger;s.flags.diseaseAtStart=s.disease>=R.diseaseTrigger;
  if(s.stage===1)grow(D.seasons[s.season][3]*R.leafPerDay);
+ s.stagePlant=copy({vigor:s.vigor,root:s.root,leaves:s.leaves,leafSize:s.leafSize,cap:s.cap,pests:s.pests,disease:s.disease,weed:s.weed,virus:s.virus,stage:s.stage,fruit:s.fruit,fruitNode:s.fruitNode,training:s.training,planted:s.planted,doubleStarted:s.doubleStarted,broken:s.broken});
  s.view='period';s.checkpoint=snapshot();save();render();
 }
 function retry(){
