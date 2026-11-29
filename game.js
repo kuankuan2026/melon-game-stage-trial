@@ -421,7 +421,41 @@ function render(){
   const c={};for(const r of s.stageResults)for(const [k,v] of Object.entries(r.changes))c[k]=(c[k]||0)+v;if(s.fail&&s.stageResults.length<=s.stage){for(const [k,v] of Object.entries(measure()))c[k]=(c[k]||0)+v-s.stageStart[k];}
   h+=heading(s.fail?'本局結束':'試玩完成',s.fail?s.fail.reason:'瓜坐住了！')+field()+(s.fail?speech('zucchini',s.fail.reason)+lesson(s.fail.teaching):p('你已經通過幼苗、抽藤、授粉三關。'))+p('著果：'+(s.fruit===true?'成功':s.fruit===false?'未著果':'尚未進入著果判定'))+changes(c,false)+ranked(2)+p('正式版敬請期待')+(s.fail?htmlButton('從該階段開頭重來','retry',s.retryUsed>=R.retryCount||!s.checkpoint):'')+htmlButton('重新開始','home',false,true);
  }
- app.innerHTML=h;app.dataset.screen=s.view;StageArt.mount(app);renderDebug();
+ app.innerHTML=h;app.dataset.screen=s.view;StageArt.mount(app);polishPlants(app);renderDebug();
+}
+function polishPlants(root){
+ if(!root?.querySelectorAll)return;
+ for(const c of root.querySelectorAll('canvas.plant-pixels[data-plant]')){
+  const ctx=c.getContext?.('2d');if(!ctx||!c.width||!c.height)continue;
+  let info={};try{info=JSON.parse(c.dataset.plant)}catch{}
+  const w=c.width,h=c.height,soilY=h-10;
+  ctx.imageSmoothingEnabled=false;
+  const drawSoil=hole=>{
+   ctx.fillStyle='#1A1A1A';ctx.fillRect(0,soilY-1,w,1);
+   ctx.fillStyle='#8B6B3D';ctx.fillRect(0,soilY,w,h-soilY);
+   ctx.fillStyle='#5E4528';
+   for(let x=6;x<w;x+=14)ctx.fillRect(x,soilY+2,4,2);
+   for(let x=12;x<w;x+=18)ctx.fillRect(x,soilY+6,5,2);
+   if(hole){
+    ctx.fillStyle='#1A1A1A';ctx.fillRect(72,soilY-1,16,4);
+    ctx.fillStyle='#5E4528';ctx.fillRect(73,soilY,14,3);
+   }
+  };
+  if(!info.leaves){ctx.clearRect(0,0,w,h);drawSoil(true);continue}
+  const d=ctx.getImageData(0,0,w,h).data;
+  let maxY=-1;
+  for(let y=h-1;y>=0&&maxY<0;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){maxY=y;break}
+  if(maxY>=0){
+   const shift=Math.max(0,soilY-maxY);
+   if(shift>0){
+    const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+    tmp.getContext('2d').drawImage(c,0,0);
+    ctx.clearRect(0,0,w,h);drawSoil(false);ctx.drawImage(tmp,0,shift);
+   }else{
+    ctx.globalCompositeOperation='destination-over';drawSoil(false);ctx.globalCompositeOperation='source-over';
+   }
+  }
+ }
 }
 function renderDebug(){
  if(!debug||!s){debugEl.innerHTML='';return}

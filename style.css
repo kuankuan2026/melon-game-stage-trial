@@ -32,8 +32,8 @@ select{width:100%;background:#FFFFFF;color:#1A1A1A}
 .pixel{display:block;image-rendering:pixelated;touch-action:auto;flex:none}
 .mascot-pixels{width:96px;height:auto}.mascot-pixels[width="25"]{width:50px}
 .teacher-pixels{width:88px;height:112px}
-.plant-frame{width:100%;height:210px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;border:2px solid #1A1A1A;background:#DDECB3}
-.plant-pixels{width:320px;height:auto;margin:auto;touch-action:pan-y}
+.plant-frame{width:100%;height:210px;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;border:2px solid #1A1A1A;background:#DDECB3}
+.plant-pixels{width:320px;height:auto;margin:auto auto 0;touch-action:pan-y}
 .compare{display:grid;gap:8px}.compare small{display:block}
 .bars>div,.fightStatus,.arcStatus{display:flex;align-items:center;gap:7px}
 .bars span{flex:0 0 58px}.leaf-count{white-space:nowrap}
