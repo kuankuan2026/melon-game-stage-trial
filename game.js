@@ -385,6 +385,26 @@ function taskView(){
  }
  return h+p(D.work[id][2]||'準備好就開始吧。')+htmlButton('開始工作','option:yes');
 }
+function setBreakdown(){
+ const pct=Math.round(s.setChance??0),base=R.setBands.find(b=>s.boss.score>=b[0])[1];
+ const fmt=v=>(v>0?'+':'−')+Math.abs(round(v))+'%';
+ const rows=[];
+ if(base)rows.push('授粉分數（'+s.boss.score+' 分）：'+fmt(base));
+ let logged=0;
+ for(const entry of s.log){
+  if(entry.id==='B-5'||!entry.changes?.set)continue;
+  const v=entry.changes.set;logged=round(logged+v);
+  const label=entry.id==='3-3'?'抽藤期施肥':entry.id==='5-3'?'授粉期施肥':entry.title;
+  rows.push(label+'：'+fmt(v));
+ }
+ const rem=round((s.set||0)-logged);
+ if(rem)rows.push('前面的田間管理：'+fmt(rem));
+ if(s.flags.bee)rows.push('放蜂：'+fmt(R.beeBonus));
+ if(s.training==='double')rows.push('雙蔓整枝：'+fmt(R.doubleSetBonus));
+ if(s.halfSet)rows.push('著果減半（結果蔓受傷）：×'+R.setHalf);
+ const outcome=s.fruit?'<p class="setOutcome">有坐果！</p>':'<p class="setOutcome">花掉了，沒有坐果。</p><p class="setNote">'+(pct>0&&pct<100?'機率沒有到 100%（本次 '+pct+'%），這次運氣也差了一點，不代表授粉沒做好。':pct===0?'著果機率降到 0%，受前面累積的影響較大，這次沒能坐果。':'')+'</p>';
+ return '<div class="setBreakdown"><b>本次著果機率：'+pct+'%</b><ul>'+rows.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+outcome+'</div>';
+}
 function bossView(outcome=false){
  const b=D.bosses[s.boss.id],hp=s.boss.hp,score=s.boss.score;
  return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:1)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
@@ -404,12 +424,11 @@ function render(){
   h+=heading(stage.name,spec.title)+(repeat?p(spec.hint.split('。')[0]+'。'):p(spec.hint))+htmlButton('開始','play')+'<div id="miniHost"></div>';
  }else if(s.view==='feedback'){
   h+=heading('工作結算',s.result.title)+(s.result.score!=null?'<div class="score">'+s.result.score+' 分</div>':'')+changes(s.result.changes)+praise(s.result.score??0)+lesson(s.result.detail)+htmlButton('繼續','afterFeedback');
-  schedule(afterFeedback,R.feedback);
  }else if(s.view==='bossIntro'){
   h+=bossView();schedule(()=>{app.querySelector('.arrival')?.classList.add('settled')},s.boss.repeat?R.repeatIntro:R.intro);
  }else if(s.view==='bossOutcome'){h+=bossView(true);schedule(()=>screen('bossResult'),R.defeat)}
  else if(s.view==='bossResult'){
-  const b=D.bosses[s.boss.id];h+=heading('Boss 結算',b.name)+'<div class="score">'+s.boss.score+' 分</div>'+p((s.boss.score>=R.bossPerfect?'完美擊破！':s.boss.score>=R.bossWin?'擊敗！':'被牠跑了…')+'　剩 '+s.boss.remaining+' HP')+changes(s.result.changes)+praise(s.boss.score)+lesson(b.lesson)+(s.result.detail&&s.task!=='B-5'?p(s.result.detail):'')+(s.task==='B-5'?p(s.fruit?'有坐果！':'花掉了，沒有坐果。'):'')+htmlButton('階段結算','afterBoss');
+  const b=D.bosses[s.boss.id];h+=heading('Boss 結算',b.name)+'<div class="score">'+s.boss.score+' 分</div>'+p((s.boss.score>=R.bossPerfect?'完美擊破！':s.boss.score>=R.bossWin?'擊敗！':'被牠跑了…')+'　剩 '+s.boss.remaining+' HP')+changes(s.result.changes)+praise(s.boss.score)+lesson(b.lesson)+(s.result.detail&&s.task!=='B-5'?p(s.result.detail):'')+(s.task==='B-5'?setBreakdown():'')+htmlButton('階段結算','afterBoss');
  }else if(s.view==='rescue'){
   const leafWarning=s.rescueKeys.includes('leaves');
   const canRecover=s.rescueKeys.some(key=>key!=='leaves');
