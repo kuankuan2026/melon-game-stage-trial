@@ -361,7 +361,7 @@ function changes(c,includeHidden=false,precise=false){
 function ranked(count,stageOnly=false){
  const log=s.log.filter(x=>Object.keys(x.changes).length>0&&(!stageOnly||x.stage===s.stage));
  const best=log.filter(x=>x.impact>0).sort((a,b)=>b.impact-a.impact).slice(0,count),worst=log.filter(x=>x.impact<0).sort((a,b)=>a.impact-b.impact).slice(0,count);
- const list=(a)=>a.length?a.map(x=>'<div class="decision"><b>'+esc(x.title)+'</b><small>'+esc(x.score==null?'':x.score+' 分　')+esc(x.detail||Object.entries(x.changes).map(([k,v])=>labels[k]+' '+(v>0?'↑':'↓')).join('、'))+'</small></div>').join(''):p('本階段無明顯變化');
+ const list=(a)=>a.length?a.map(x=>'<div class="decision"><b>'+esc(x.title)+'</b> <small>'+esc(x.score==null?'':x.score+' 分　')+esc(x.detail||Object.entries(x.changes).map(([k,v])=>labels[k]+' '+(v>0?'↑':'↓')).join('、'))+'</small></div>').join(''):p('本階段無明顯變化');
  return '<h3>幫最多的決定</h3>'+list(best)+'<h3>傷最大的決定</h3>'+list(worst);
 }
 function taskView(){

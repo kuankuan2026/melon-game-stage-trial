@@ -22,6 +22,8 @@ button:focus-visible,select:focus-visible,.plant-frame:focus-visible{outline:2px
 select{width:100%;background:#FFFFFF;color:#1A1A1A}
 .varietyGrid,.fertGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .period,.lesson,.decision,.dialog,.game-speech,.capNotice,.bossScene{border:2px solid #1A1A1A;padding:8px;background:#FFF4CC;margin:8px 0}
+.decision b{display:block;margin-bottom:2px}
+.decision small{display:block;line-height:1.4}
 #app[data-screen="stageEnd"],#app[data-screen="feedback"],#app[data-screen="bossResult"]{border:2px solid #1A1A1A}
 .game-speech{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
 .game-speech p{margin:0}
