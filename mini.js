@@ -305,10 +305,10 @@ function hit(slot) {
    if(g.mode==='paint')return g.marks.includes(i)?'完成':g.label;
    if(g.mode==='find'){
      if(i===arcTarget(g))return g.label;
-     return ({snail:'健康葉',vine:'已固定',prune:'主蔓',homeWeed:'瓜苗',mildew:'健康葉'})[g.kind]||'正常';
+     return ({snail:'健康葉',vine:'已固定',prune:'主蔓',homeWeed:g.gameStage>=1?'瓜株':'瓜苗',mildew:'健康葉'})[g.kind]||'正常';
    }
    if(g.mode==='avoid'&&g.kind==='bud2')return g.marks.includes(i)?'剪好了':pos<Math.min(g.goal,5)?'側芽':pos%2?'第11～15節結果枝':'主蔓';
-   if(g.mode==='slice'&&g.kind==='homeWeed')return g.marks.includes(i)?'拔好了':pos<Math.min(g.goal,5)?'雜草':'瓜苗';
+   if(g.mode==='slice'&&g.kind==='homeWeed')return g.marks.includes(i)?'拔好了':pos<Math.min(g.goal,5)?'雜草':(g.gameStage>=1?'瓜株':'瓜苗');
    if(['order','trail'].includes(g.mode)&&word!=='·'&&word!=='完成')return word.replace('順序 ',g.label+' ').replace('◎ ','◎ '+g.label+' ').replace('○ ',g.label+' ');
    return word;
  }
@@ -414,7 +414,7 @@ function hit(slot) {
    const [kind,mode]=spec.mode.split('/');
    const base=kind==='feed'&&mode==='timing'?rules.pourAttempts:rules.targets[mode]||1,goal=(spec.hp?Math.max(1,Math.round(base*spec.hp/rules.bossBase)):base)+(mode==='flash'?spec.extra||0:0);
    const duration=spec.hp?rules.bossSeconds:rules.seconds*rules.difficultyTime[(spec.difficulty||3)-1];
-   g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:kind==='vine'&&['trail','order'].includes(mode)?bottomUpSequence():sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
+   g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,gameStage:spec.stage??0,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:kind==='vine'&&['trail','order'].includes(mode)?bottomUpSequence():sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
    state.daily.arc=g;
    host.innerHTML=(g.hp?'<div class="fight-portrait">'+StageArt.boss(kind==='snail'?'B-1':kind==='bud2'?'B-3':'B-5')+'</div><div class="fightStatus"><div class="hp"><i id="fightHp"></i></div><span id="fightHpText">'+g.hp+' HP</span></div>':'')+'<div class="arcStatus"><b id="arcClock"></b><b id="arcScore"></b></div><canvas id="farmCanvas" width="360" height="320" aria-label="'+escapeHTML(spec.title)+'"></canvas><p id="arcToast" aria-live="polite"></p>';
    const canvas=document.getElementById('farmCanvas');canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',pointer);for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,()=>{held=false;lastCell=-1});tick();

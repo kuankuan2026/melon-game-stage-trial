@@ -166,7 +166,7 @@ function formFor(key,forms){
  return forms[offset%forms.length];
 }
 function setMini(mode,title,hint,label,extra=0,job=null){
- s.spec={mode,title,hint,label,extra,job,variant:rand(0,8),difficulty:cultivar()[4],green:R.seasonsGreen[s.season]*R.greenByDifficulty[cultivar()[4]-1],hp:s.boss?.hp||0};
+ s.spec={mode,title,hint,label,extra,job,stage:s.stage,variant:rand(0,8),difficulty:cultivar()[4],green:R.seasonsGreen[s.season]*R.greenByDifficulty[cultivar()[4]-1],hp:s.boss?.hp||0};
  screen('ready');
 }
 function taskMini(id,option){
