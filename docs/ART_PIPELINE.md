@@ -6,7 +6,7 @@
 1. **原圖（Gemini）**：照吉祥物風格畫——圓滾、粗黑外框、平塗、白底，不要點陣風、不要漸層光影。先出 3 種設計給冠冠挑。
 2. **動作分格（Gemini）**：同一張圖橫排 4 格，只有要動的地方不同。
 3. **放進 repo**：原圖放 `art-src/<任務編號>_<角色>/`，並寫一份 `sprite.json`（參考 `art-src/A12_snail/sprite.json`）。
-4. **轉點陣**：`python3 tools/pixelate.py art-src/<資料夾>/sprite.json`，結果在 `art-out/<name>/`：
+4. **轉點陣**：在分支上推送 `art-src/` 的變更後，GitHub Actions（`.github/workflows/pixelate.yml`）會自動跑轉換並把 `art-out/` commit 回分支，不吃 AI 額度。手動跑是 `python3 tools/pixelate.py art-src/<資料夾>/sprite.json`，結果在 `art-out/<name>/`：
    - `preview.png`：所有姿勢 6 倍預覽，審查看這張
    - `<動畫>.gif`：動畫預覽
    - `<name>.js`：遊戲用字串點陣
@@ -32,5 +32,5 @@ Python 3 與 `pip install pillow numpy`。
 ## 為什麼這樣做
 - 直接叫 AI 畫點陣：格子不規則、色彩亂，效果差。
 - 精細原圖直接縮：漸層與細紋會糊成一團。
-- 粗框平塗原圖 + 固定規則轉換：結果一致，誰跑都一樣，Jules 可以代跑，不吃 Claude 額度。
+- 粗框平塗原圖 + 固定規則轉換：結果一致，誰跑都一樣，由 GitHub Actions 自動跑，不吃 AI 額度；寫設定檔交給 Antigravity。
 - AI 畫的分格每格會有小差異，所以動畫以一格為底、只借要動的區塊，避免閃爍。

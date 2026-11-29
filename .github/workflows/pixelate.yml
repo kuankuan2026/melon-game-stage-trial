@@ -1,0 +1,41 @@
+# 原圖放進 art-src/ 推上 GitHub 後，自動跑 tools/pixelate.py，把 art-out/ 的結果 commit 回同一個分支。
+# 不吃任何 AI 額度。main 分支不自動 commit（請在分支上做，合併前看 preview.png）。
+name: 轉點陣
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "art-src/**"
+      - "tools/pixelate.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pixelate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy
+      - name: 轉換所有角色
+        run: |
+          for spec in art-src/*/sprite.json; do
+            echo "== $spec"
+            python3 tools/pixelate.py "$spec"
+          done
+      - name: 把結果 commit 回分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add art-out
+          if git diff --cached --quiet; then
+            echo "art-out 沒有變化"
+          else
+            git commit -m "自動轉點陣：更新 art-out"
+            git push
+          fi
