@@ -430,7 +430,7 @@ function renderDebug(){
 function play(){
  app.dataset.screen='playing';
  if(!s.spec)return;markSeen('help:'+s.spec.mode);s.view='playing';save();
- app.innerHTML=header()+heading(D.stages[s.stage].name,s.spec.title)+'<div id="miniHost"></div>';
+ app.innerHTML=header()+(s.spec.job?'':heading(D.stages[s.stage].name,s.spec.title))+'<div id="miniHost"></div>';
  StageMini.start(document.getElementById('miniHost'),s.spec,settleScore);
 }
 function action(id){
