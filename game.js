@@ -192,7 +192,7 @@ function taskMini(id,option){
   else if(option==='prune')setMini('mildew/find','巡葉摘病葉','找出有白粉病斑的葉片。','病斑');
   else setMini('protect/paint','噴到葉背','掃過每片葉背，不要漏噴。','葉背');
  }else if(id==='C-3'){
-  let mode=R.weedForms[clamp(s.weed-1,0,R.weedForms.length-1)];setMini('homeWeed/'+mode,'除草','清除雜草，保留瓜苗。','雜草');
+  let mode=R.weedForms[clamp(s.weed-1,0,R.weedForms.length-1)];setMini('homeWeed/'+mode,'除草',s.stage>=1?'清除雜草，保留瓜株。':'清除雜草，保留瓜苗。','雜草');
  }else if(id==='C-5'){
   if(s.jobUsed>=R.jobLimit)return;s.jobUsed++;s.jobLast=option;setMini('job/job',StageMini.jobNames[option],'完成打工，依表現領工資。','',0,option);
  }
