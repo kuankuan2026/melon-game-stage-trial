@@ -112,7 +112,9 @@ function checkHealth(){
  });
  if(!low.length)return false;
  const zero=low.some(key=>values[key]===0);
- if(s.rescueUsed<R.rescueCount){s.rescueKeys=low;s.rescueReturn=s.view;screen('rescue');return true}
+ if(s.planted&&s.leaves<=0){plantFailure();return true}
+ const canRecover=low.some(key=>key!=='leaves');
+ if(canRecover&&s.rescueUsed<R.rescueCount){s.rescueKeys=low;s.rescueReturn=s.view;screen('rescue');return true}
  if(zero){plantFailure();return true}
  return false;
 }
@@ -335,12 +337,12 @@ function advanceStage(){
 function rescue(yes){
  if(s.view!=='rescue')return;
  const before=measure();
+ const recoverable=(s.rescueKeys||[]).filter(key=>key!=='leaves');
  if(yes){
-  const recoverable=s.rescueKeys.filter(key=>key!=='leaves');
   if(!recoverable.length||!pay(R.rescuePrice))return;
   for(const key of recoverable)s[key]=key==='vigor'?Math.min(s.cap,R.rescueTo):R.rescueTo;
  }
- s.rescueUsed++;
+ if(recoverable.length)s.rescueUsed++;
  note('C-6',yes?'緊急補救':'放棄補救',before,null);
  const ret=s.rescueReturn;s.rescueKeys=null;s.rescueReturn=null;
  if(s.vigor<=0||s.root<=0||(s.planted&&s.leaves<=0)){plantFailure();return}
@@ -409,9 +411,8 @@ function render(){
  }else if(s.view==='rescue'){
   const leafWarning=s.rescueKeys.includes('leaves');
   const canRecover=s.rescueKeys.some(key=>key!=='leaves');
-  h+=heading('植株警訊','瓜苗撐不住了')+field()+speech('zucchini',s.rescueKeys.map(k=>labels[k]).join('、')+'太低，這局還有一次補救機會。')+(s.rescueKeys.includes('vigor')&&s.cap<R.rescueTo?p('這個階段的生長勢最多補到 '+s.cap+'。'):'')+(leafWarning?p(s.broken?'藤折斷後，這株不會再長新葉。':s.leaves===0?'葉子已經掉光了。':'葉面積會隨自然長葉慢慢恢復。'):'')
-   +(canRecover?htmlButton('補救　◉ '+R.rescuePrice,'rescueYes',s.coins<R.rescuePrice):'')
-   +p('先略過也會用掉這局的補救機會。')+htmlButton('先不補救','rescueNo',false,true);
+  h+=heading('植株警訊','瓜苗撐不住了')+field()+speech('zucchini',s.rescueKeys.map(k=>labels[k]).join('、')+(canRecover?'太低，這局還有一次補救機會。':'太低，無法用金幣補救。'))+(s.rescueKeys.includes('vigor')&&s.cap<R.rescueTo?p('這個階段的生長勢最多補到 '+s.cap+'。'):'')+(leafWarning?p(s.broken?'藤折斷後，這株不會再長新葉。':s.leaves===0?'葉子已經掉光了。':'葉面積會隨自然長葉慢慢恢復。'):'')
+   +(canRecover?htmlButton('補救　◉ '+R.rescuePrice,'rescueYes',s.coins<R.rescuePrice)+p('先略過也會用掉這局的補救機會。')+htmlButton('先不補救','rescueNo',false,true):htmlButton('繼續','rescueNo',false,true));
  }else if(s.view==='stageEnd'){
   const c=s.stageResults.at(-1).changes;
   h+=heading('階段結算',stage.name+'・完成')+'<div class="compare"><div><small>階段開始</small>'+StageArt.plant(s.stagePlant)+'</div><div><small>現在</small>'+StageArt.plant(s)+'</div></div>'+bars()+changes(c)+ranked(1,true)+p(s.stageComment??'瓜苗還在努力，下一段要更用心。')+'<div class="capNotice">生長勢上限提升</div>'+htmlButton(s.stage===2?'看試玩結果':D.stages[s.stage+1].name+'・下一關','advance');
