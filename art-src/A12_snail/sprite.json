@@ -1,0 +1,67 @@
+{
+  "name": "snail_king",
+  "js_name": "SNAIL_KING",
+  "width": 56,
+  "outline": 0.12,
+  "poses": {
+    "battle": {
+      "src": "battle.jpg"
+    },
+    "defeat": {
+      "src": "defeat.jpg"
+    },
+    "flee": {
+      "src": "flee.jpg"
+    }
+  },
+  "animations": {
+    "idle": {
+      "strip": "idle_strip.png",
+      "frames": 4,
+      "base": 0,
+      "patches": [
+        {
+          "from": 2,
+          "rows": [
+            15,
+            24
+          ],
+          "cols": [
+            3,
+            28
+          ],
+          "as": "blink"
+        }
+      ],
+      "bob": {
+        "cut": 0.84
+      },
+      "sequence": [
+        [
+          "base",
+          350
+        ],
+        [
+          "down",
+          300
+        ],
+        [
+          "base",
+          350
+        ],
+        [
+          "up",
+          300
+        ],
+        [
+          "base",
+          700
+        ],
+        [
+          "blink",
+          140
+        ]
+      ]
+    }
+  }
+}
