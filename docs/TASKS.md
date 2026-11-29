@@ -5,14 +5,15 @@
 > 負責：Claude Code（主負責、審查合併）、Antigravity（小功能、Bug、補測試、寫轉檔設定，冠冠電腦上跑；Codex 備援）、Gemini（美術草稿）、ChatGPT（美術定稿）、冠冠（確認）。
 > 規則：一個任務一個負責；Antigravity 每個任務開獨立分支 ag/任務編號；同一個檔案不能兩邊同時改；還沒經冠冠確認的設計不寫進正式規格。
 
-最後更新：2026-11-29（Jules 停止服務，小任務改由 Antigravity 負責；轉點陣改 GitHub Actions 自動跑）
+最後更新：2026-11-29（Antigravity 第一批 AG01 五項完成並合併；依 T11、T12、T13 結果新增 T20、T21、D01）
 
 ## 現況（2026-11-29 讀 repo 整理）
 
 - 最新可玩版（11/25「安裝三關試玩點陣美術與 UI」）已在 11/29 從 `art-install/` 升為根目錄正式版；更早、沒有美術的版本移到 `archive/root-before-art/`。
 - 舊美術 PR #2、#4、#6 已於 11/29 關閉，分支保留當參考（對應 issue #1、#3、#5）。參考原圖在 `art-refs` 分支。
 - 美術全部是程式裡的字串點陣（`mascots.js`、`guanguan.js`、`boss.js`、`snail.js`、`plants.js`），沒有圖檔。
-- 沒有自動測試、沒有規格文件，`gameData.js` 裡有 19 處「暫定」數值。
+- 自動測試在 `tests/`，在 repo 根目錄執行 `node --test`（Node 22 不要寫成 `node --test tests/`，會找不到）。
+- 暫定數值整理在 `docs/TUNING.md`；三關手機版檢查報告在 `docs/QA_T13.md`。
 
 ## A. 整理 repo
 
@@ -20,7 +21,7 @@
 |---|---|---|---|---|
 | T01 | 把 `art-install/` 升成根目錄的正式版，舊的根目錄檔案移到 `archive/` | Claude Code | 待驗收 | 無 |
 | T02 | 舊美術 PR #2、#4、#6 的處理：因為 11/29 決定全部重畫，關閉 PR、保留分支當參考 | 冠冠決定 | 完成（11/29） | 無 |
-| T03 | README 補上：怎麼開遊戲、檔案地圖、美術檔在哪 | Antigravity | 待做 | T01 |
+| T03 | README 補上：怎麼開遊戲、檔案地圖、美術檔在哪 | Antigravity | 完成（11/29，PR #13） | T01 |
 | T04 | 開 GitHub Pages，讓手機可以直接點網址試玩 | 冠冠（設定頁按一下） | 待確認 | T01 |
 
 ## B. 美術重畫（冠冠 11/29 決定：吉祥物保留，其他全部照吉祥物風格重畫，先畫原圖確認再轉點陣）
@@ -31,7 +32,7 @@
 | A01 | 點陣轉換工具 `tools/pixelate.py`：原圖 → 縮到目標尺寸 → 套固定色盤 → 補黑邊，輸出預覽 PNG、GIF 與遊戲用格式（說明見 `docs/ART_PIPELINE.md`） | Claude Code | 完成（11/29） | 無 |
 | A10 | 農夫冠冠（小教室講解員） | Gemini 原圖 → 冠冠確認 → A01 轉點陣 | 待做 | A00 |
 | A11 | 冠皇 GG 改（一階段、二階段） | 同上 | 待做 | A10 |
-| A12 | 蝸牛大王（登場、打倒、逃走、待機動畫），第一隻試做。原圖與待機分格已完成，第一版點陣在 `art-out/snail_king/`，待手修眼睛 | 同上 | 進行中 | A01 |
+| A12 | 蝸牛大王（登場、打倒、逃走、待機動畫），第一隻試做。原圖與待機分格已完成，第一版點陣在 `art-out/snail_king/`；攻擊 4 格已轉好（A12e，PR #14）。待手修眼睛高光 | 同上 | 進行中 | A01 |
 | A12b | 蝸牛大王對話框立繪（高解析插畫，不轉點陣）。11/29 冠冠選定 B 手繪質感，成為所有立繪的固定畫風；檔案 `assets/portraits/snail_king.png`，尚未接進遊戲 | ChatGPT | 完成（11/29） | A12 |
 | A13 | 徒長藤魔（B-3） | 同上 | 待做 | A00 |
 | A14 | 落花風妖（B-5） | 同上 | 待做 | A00 |
@@ -46,11 +47,14 @@
 
 | 編號 | 任務 | 負責 | 狀態 | 前置 |
 |---|---|---|---|---|
-| T10 | 補自動測試：`gameData.js` 數值合理性（區間、陣列長度、關卡與 Boss 對得上） | Antigravity | 待做 | T01 |
-| T11 | 補自動測試：存檔與讀檔（localStorage 壞掉或舊版存檔不會當掉） | Antigravity | 待做 | T01 |
-| T12 | 把 `gameData.js` 的「暫定」數值整理成一張表 `docs/TUNING.md`（只整理，不改數值） | Antigravity | 待做 | T01 |
-| T13 | 三關從頭玩到尾的瀏覽器檢查（手機尺寸），列出 Bug | Claude Code | 待做 | T01 |
+| T10 | 補自動測試：`gameData.js` 數值合理性（區間、陣列長度、關卡與 Boss 對得上） | Antigravity | 完成（11/29，PR #16） | T01 |
+| T11 | 補自動測試：存檔與讀檔（localStorage 壞掉或舊版存檔不會當掉）。發現殘缺存檔會當掉，見 T20 | Antigravity | 完成（11/29，PR #17） | T01 |
+| T12 | 把 `gameData.js` 的「暫定」數值整理成一張表 `docs/TUNING.md`（只整理，不改數值） | Antigravity | 完成（11/29，PR #15） | T01 |
+| T13 | 三關從頭玩到尾的瀏覽器檢查（手機尺寸），列出 Bug。結果 14 項、console 無錯誤 | Antigravity | 完成（11/29，PR #18） | T01 |
+| T20 | 修 `game.js` 的 `restore()`：同版本但缺 `stageResults` 或 `log` 的殘缺存檔會拋 TypeError。修完把 `tests/save.test.js` 的 todo 改成正式測試 | Antigravity | 待做 | T11 |
+| T21 | 修 `docs/QA_T13.md` 裡確定是 Bug 的項目（補救按鈕不見、重複標題、決定卡片標題黏分數、「準準」錯字、除草稱「瓜苗」、倒肥沒顯示次數、引蔓沒亮點、記憶模式跳號、階段開始植株快照太早、登場頁血條基準、小苗位置）。SVG 頭目換點陣屬 A13、A14，不在這裡 | Antigravity | 待做 | T20（同樣改 game.js，要排在後面） |
+| D01 | 冠冠決定：①工作結算 2.7 秒自動跳頁，要不要改成按「繼續」才走；②授粉 100 分卻沒坐果，要不要顯示原因；③沒用到的參數 tipGoodBonus、tipPoorLoss、tipBadLoss、virusVisible、soil 要接上還是刪掉 | 冠冠 | 待確認 | 無 |
 
 ## 完成紀錄
 
-（還沒有）
+- 11/29 Antigravity 第一批 AG01：A12e（#14）、T12（#15）、T10（#16）、T11（#17）、T13（#18），Claude Code 審查後合併。
