@@ -386,7 +386,7 @@ function taskView(){
 }
 function bossView(outcome=false){
  const b=D.bosses[s.boss.id],hp=s.boss.hp,score=s.boss.score;
- return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:hp/R.bossMax)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
+ return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:1)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
 }
 function render(){
  stopTimer();
