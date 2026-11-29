@@ -129,6 +129,7 @@ function drawArc(g,t){
     c.fillStyle='#FFF4CC';c.fillRect(20,147,320,36);c.fillStyle='#3BB254';c.fillRect(20+320*(target-width),147,640*width,36);
     dot(20+320*(timing?oscillate(g,t):g.knob),165,10,'#D96E68');
     label(timing?'點一下抓時機':g.mode==='depth'?'按住下降　放開上升':'− 減少　　　　　增加 ＋',180,259);
+    if(g.kind==='feed'&&timing)label('已完成 '+g.attempts+'/'+rules.pourAttempts,180,295,16,'#3D9257');
     return;
   }
   for(let i=0;i<9;i++){
