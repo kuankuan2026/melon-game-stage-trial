@@ -237,7 +237,8 @@ function chooseBag(i){
  const id=s.fertId,spec=F[id];
  if(i<0){s.flags[id]='skip';simpleResult('這次不施肥',spec.lesson);return}
  if(!pay(F.price))return;
- s.bag=s.options[i];s.flags[id]=classify(id,s.bag);setMini(spec.mode,spec.title,spec.hint,id==='FZ-1'?'畦土':id==='FZ-4'?'肥量':'肥料');
+ const hint=id==='FZ-4'?'紅點落在綠區時點一下抓時機，共 '+R.pourAttempts+' 次。':spec.hint;
+ s.bag=s.options[i];s.flags[id]=classify(id,s.bag);setMini(spec.mode,spec.title,hint,id==='FZ-1'?'畦土':id==='FZ-4'?'肥量':'肥料');
 }
 function fold(){
  if(s.broken||Math.random()>=R.breakChance)return '';
