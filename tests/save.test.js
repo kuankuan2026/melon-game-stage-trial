@@ -208,13 +208,41 @@ test('正常開局存檔後可透過 resume 讀回，且 playing 狀態會退回
   assert.equal(second.api.getState().view, 'ready');
 });
 
-test(
-  '待修邊界：同版本但缺少 stageResults／log 的殘缺存檔目前會讓 restore() 拋出 TypeError（game.js 第 28 行）',
-  { todo: 'game.js restore() 在遷移 leafSize 時直接呼叫 state.stageResults.map / state.log.map，缺少陣列檢查；待另外修 bug 任務補上防呆後啟用' },
-  () => {
-    const truncated = JSON.stringify({ version: 'stage-trial-1' });
-    const storage = createStorage({ 'zhirisheng.stage-trial.v1': truncated });
-    const { api } = bootGame(storage);
-    assert.equal(api.restore(), null);
+test('同版本但缺少或損壞 stageResults／log 的殘缺存檔會安全回傳 null，不拋出錯誤', () => {
+  const brokenSaves = [
+    { version: 'stage-trial-1' },
+    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period' },
+    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: null, log: [] },
+    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: [], log: 'not-array' },
+    { version: 'stage-trial-1', stage: 99, season: 1, cultivar: 0, view: 'period', stageResults: [], log: [] },
+  ];
+  for (const obj of brokenSaves) {
+    const storage = createStorage({ 'zhirisheng.stage-trial.v1': JSON.stringify(obj) });
+    const { api, app } = bootGame(storage);
+    assert.equal(api.restore(), null, `殘缺存檔 ${JSON.stringify(obj)} 應回傳 null`);
+    assert.doesNotMatch(app.innerHTML, /繼續上次試玩/);
   }
-);
+});
+
+test('主存檔有效但 checkpoint 殘缺時，會清除壞掉的 checkpoint 而不當掉', () => {
+  const saveWithBadCheckpoint = {
+    version: 'stage-trial-1',
+    stage: 0,
+    season: 1,
+    cultivar: 0,
+    training: 'single',
+    leaves: 4,
+    vigor: 24,
+    cap: 35,
+    root: 60,
+    stageResults: [],
+    log: [],
+    view: 'period',
+    checkpoint: { version: 'stage-trial-1' },
+  };
+  const storage = createStorage({ 'zhirisheng.stage-trial.v1': JSON.stringify(saveWithBadCheckpoint) });
+  const { api } = bootGame(storage);
+  const restored = api.restore();
+  assert.ok(restored);
+  assert.equal(restored.checkpoint, null);
+});
