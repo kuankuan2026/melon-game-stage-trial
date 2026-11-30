@@ -38,7 +38,7 @@ const D = globalThis.StageData = {
     fieldByMatch:{'最適合':[15,15],'可以':[25,25],'勉強':[40,40],'不行':[45,50]},
     virusStart:0, // P-7
     // 操作調整暫定：沿用既有 arc 的目標及節奏；各模式可獨立調整
-    seconds:10, bossSeconds:12, wireTolerance:.12, wireHitRadius:.085, flashHitRadius:.085, flashLight:75, dropInterval:.58, dropSpeed:.65, catchRadius:.12, // 新玩法手感暫定，均可調
+    seconds:10, bossSeconds:12, bossAttackEvery:3, wireTolerance:.12, wireHitRadius:.085, flashHitRadius:.085, flashLight:75, dropInterval:.58, dropSpeed:.65, catchRadius:.12, // 新玩法手感暫定，均可調；bossAttackEvery＝頭目戰鬥中每幾秒播一次攻擊動畫（只影響畫面）
      missPenalty:.35, memoryShow:2.6, // 操作暫定
     greenByDifficulty:[1.2,1.1,1,.9,.8], jobPenalty:.1, jobTargets:8,jobDecoys:2, // 難度綠區倍率暫定；M-1/2 沿用逐日
     timingWidth:.15, timingGap:.35, // 藤夾、倒肥停手操作暫定

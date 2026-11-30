@@ -405,9 +405,16 @@ function setBreakdown(){
  const outcome=s.fruit?'<p class="setOutcome">有坐果！</p>':'<p class="setOutcome">花掉了，沒有坐果。</p><p class="setNote">'+(pct>0&&pct<100?'機率沒有到 100%（本次 '+pct+'%），這次運氣也差了一點，不代表授粉沒做好。':pct===0?'著果機率降到 0%，受前面累積的影響較大，這次沒能坐果。':'')+'</p>';
  return '<div class="setBreakdown"><b>本次著果機率：'+pct+'%</b><ul>'+rows.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+outcome+'</div>';
 }
+// 對話框：有立繪的頭目，立繪貼齊右側、下緣藏在框後（規範見 docs/ART_PIPELINE.md）
+const PORTRAITS={'B-1':'assets/portraits/snail_king.webp'};
+function dialogBox(id,name,text){
+ const src=PORTRAITS[id];
+ if(!src)return '<h2>'+esc(name)+'</h2><div class="dialog">'+text+'</div>';
+ return '<div class="dialogWrap"><img class="bossPortrait" src="'+src+'" alt="" aria-hidden="true"><h2 class="speaker">'+esc(name)+'</h2><div class="dialog">'+text+'</div></div>';
+}
 function bossView(outcome=false){
  const b=D.bosses[s.boss.id],hp=s.boss.hp,score=s.boss.score;
- return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+'<h2>'+esc(b.name)+'</h2><div class="dialog">'+(outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'</div><div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:1)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
+ return (!outcome?speech('garlic','衝了啦！'):'')+'<section class="bossScene '+(outcome?(score>=R.bossWin?'defeated':'escaped'):'arrival')+'"><div class="warning">'+(outcome?(score>=R.bossPerfect?'完美擊破！':score>=R.bossWin?'擊敗！':'被牠跑了…'):'BOSS 出現')+'</div>'+StageArt.boss(s.boss.id,outcome?(score>=R.bossWin?'defeated':'fled'):'normal')+dialogBox(s.boss.id,b.name,outcome?esc(score>=R.bossWin?b.win:b.lose):typed(b.intro))+'<div class="hp"><i style="width:'+(outcome?s.boss.remaining/hp:1)*100+'%"></i></div><b>'+(outcome?s.boss.remaining:hp)+' HP</b>'+(!outcome?'<div class="hpReasons">'+s.boss.reasons.map(x=>'<p>'+esc(x.text)+'：'+(x.n>0?'+':'')+x.n+'</p>').join('')+'</div>':'')+'</section>'+htmlButton(outcome?'跳過演出':'開始戰鬥',outcome?'bossResult':'bossStart');
 }
 function render(){
  stopTimer();
