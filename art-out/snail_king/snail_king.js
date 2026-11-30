@@ -547,3 +547,5 @@ const SNAIL_KING = {
     '...........................kkk..................................',
   ],
 };
+const SNAIL_KING_ANIMS = {"idle": [["idle_base", 350], ["idle_down", 300], ["idle_base", 350], ["idle_up", 300], ["idle_base", 700], ["idle_blink", 140]], "attack": [["attack_base", 120], ["attack_lunge", 120], ["attack_hit", 120], ["attack_smirk", 300]]};
+globalThis.SNAIL_KING = SNAIL_KING; globalThis.SNAIL_KING_PALETTE = SNAIL_KING_PALETTE; globalThis.SNAIL_KING_ANIMS = SNAIL_KING_ANIMS;

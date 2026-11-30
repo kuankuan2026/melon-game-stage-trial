@@ -56,6 +56,14 @@ select{width:100%;background:#FFFFFF;color:#1A1A1A}
 .bossScene{text-align:center;overflow:hidden;background:#1A1A1A;color:#FFFFFF}
 .bossScene .warning{font-size:23px;color:#FABF0D}
 .bossScene .dialog{color:#1A1A1A}
+.dialogWrap{position:relative;margin-top:84px}
+.dialogWrap .dialog{position:relative;z-index:1;text-align:left;min-height:64px}
+.dialogWrap .speaker{position:relative;z-index:1;display:inline-block;margin:0 0 -2px;padding:2px 10px;background:#FABF0D;color:#1A1A1A;border:2px solid #1A1A1A;font-size:18px;float:left}
+.dialogWrap .speaker+.dialog{clear:both}
+.bossPortrait{position:absolute;right:-6px;bottom:calc(100% - 36px);width:150px;height:150px;object-fit:contain;z-index:0;pointer-events:none}
+.arrival .bossPortrait{animation:portraitIn .45s steps(6,end) .3s both}
+@keyframes portraitIn{from{transform:translateX(40%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.arrival .bossPortrait{animation:none}}
 .bossArt{display:block;margin:auto;width:168px;height:168px}.snail-pixels{width:168px;height:168px}
 .fight-portrait .bossArt{width:112px;height:112px}
 .arrival{animation:darken .4s steps(4,end) both}

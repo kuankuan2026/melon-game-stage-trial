@@ -396,6 +396,10 @@ function hit(slot) {
     if(portrait?.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)portrait.animate([{filter:'brightness(0) invert(1)'},{filter:'none'}],{duration:150,easing:'steps(2,end)'});
    }
    g.lastVisualHit=g.hit;
+   const beat=g.hp?Math.floor(t/rules.bossAttackEvery):0;
+   if(g.hp&&(g.miss>(g.lastVisualMiss||0)||beat>(g.lastBeat||0)))StageArt.react(host.querySelector('.fight-portrait canvas[data-sprite]'),'attack');
+   g.lastBeat=beat;
+   g.lastVisualMiss=g.miss;
    el=document.getElementById('fightHp');if(el&&g.hp){el.style.width=100*(1-clamp(g.hit/g.goal,0,1))+'%';}
    el=document.getElementById('fightHpText');if(el&&g.hp)el.textContent=Math.round(g.hp*(1-clamp(g.hit/g.goal,0,1)))+' HP';
    el=document.getElementById('arcToast');if(el)el.textContent=g.toast||'';
@@ -417,6 +421,7 @@ function hit(slot) {
    g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,gameStage:spec.stage??0,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:kind==='vine'&&['trail','order'].includes(mode)?bottomUpSequence():sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
    state.daily.arc=g;
    host.innerHTML=(g.hp?'<div class="fight-portrait">'+StageArt.boss(kind==='snail'?'B-1':kind==='bud2'?'B-3':'B-5')+'</div><div class="fightStatus"><div class="hp"><i id="fightHp"></i></div><span id="fightHpText">'+g.hp+' HP</span></div>':'')+'<div class="arcStatus"><b id="arcClock"></b><b id="arcScore"></b></div><canvas id="farmCanvas" width="360" height="320" aria-label="'+escapeHTML(spec.title)+'"></canvas><p id="arcToast" aria-live="polite"></p>';
+   StageArt.mount(host);
    const canvas=document.getElementById('farmCanvas');canvas.addEventListener('pointerdown',pointer);canvas.addEventListener('pointermove',pointer);for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,()=>{held=false;lastCell=-1});tick();
  }
  function render(){

@@ -68,7 +68,7 @@ const StageArt=(()=>{
   for(const c of root.querySelectorAll('[data-character]')){
    if(c.dataset.character==='guanguan')drawGuanguan(c);else drawMascot(c,c.dataset.character);
   }
-  for(const c of root.querySelectorAll('[data-snail]'))drawSnail(c,c.dataset.snail);
+  for(const c of root.querySelectorAll('canvas[data-sprite]'))startSprite(c);
   for(const meter of root.querySelectorAll('.bars .track, .hp, .boss-demo-hp')){
    if(meter.querySelector('.divider'))continue;
    for(let i=1;i<10;i++){
@@ -76,11 +76,66 @@ const StageArt=(()=>{
    }
   }
  }
+ // 點陣角色（tools/pixelate.py 產生的 <名稱>、<名稱>_PALETTE、<名稱>_ANIMS）：靜態姿勢或循環動畫
+ const playing=new Set();let ticking=false;
+ const still=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function sprite(sheet,key,anim=false,label=''){
+  return '<canvas class="bossArt sprite-pixels pixel" data-sprite="'+sheet+'" '+(anim?'data-anim':'data-pose')+'="'+key+'" role="img" aria-label="'+label+'"></canvas>';
+ }
+ function drawFrame(c,key){
+  const sheet=globalThis[c.dataset.sprite],pal=globalThis[c.dataset.sprite+'_PALETTE'],rows=sheet?.[key];
+  if(!rows||c.dataset.frame===key)return;
+  c.dataset.frame=key;
+  if(c.width!==rows[0].length||c.height!==rows.length){c.width=rows[0].length;c.height=rows.length}
+  const scale=+c.dataset.scale||(c.closest('.fight-portrait')?2:3);
+  c.style.width=c.width*scale+'px';c.style.height=c.height*scale+'px';
+  const ctx=c.getContext?.('2d');if(!ctx)return;
+  ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,c.width,c.height);
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;ctx.fillStyle=pal[ch];ctx.fillRect(x,y,1,1)}));
+ }
+ function frameAt(seq,ms,loop){
+  const total=seq.reduce((a,[,d])=>a+d,0);
+  if(!loop&&ms>=total)return null;
+  let t=loop?ms%total:ms;
+  for(const [key,d] of seq){if(t<d)return key;t-=d}
+  return seq[seq.length-1][0];
+ }
+ function tick(){
+  const now=performance.now();
+  for(const c of playing){
+   if(!c.isConnected){playing.delete(c);continue}
+   const anims=globalThis[c.dataset.sprite+'_ANIMS']||{};
+   if(c._once){
+    const key=frameAt(anims[c._once.name]||[],now-c._once.start,false);
+    if(key){drawFrame(c,key);continue}
+    c._once=null;c._start=now;
+   }
+   const seq=anims[c.dataset.anim];
+   if(seq)drawFrame(c,frameAt(seq,now-c._start,true));
+  }
+  if(playing.size)requestAnimationFrame(tick);else ticking=false;
+ }
+ function startSprite(c){
+  if(playing.has(c))return;
+  const anims=globalThis[c.dataset.sprite+'_ANIMS']||{};
+  if(c.dataset.pose){drawFrame(c,c.dataset.pose);return}
+  const seq=anims[c.dataset.anim];if(!seq)return;
+  drawFrame(c,seq[0][0]);
+  if(still())return;
+  c._start=performance.now();playing.add(c);
+  if(!ticking){ticking=true;requestAnimationFrame(tick)}
+ }
+ // 播一次指定動畫（例如攻擊），播完回到原本的循環動畫
+ function react(c,name){
+  if(!c||!playing.has(c)||still())return;
+  if(c._once?.name===name)return;
+  c._once={name,start:performance.now()};
+ }
  function boss(id,pose="normal"){
   const wrap=x=>'<svg class="bossArt" viewBox="0 0 300 220" role="img" aria-label="'+D.bosses[id].name+'">'+x+'</svg>';
-  if(id==='B-1')return '<canvas class="bossArt snail-pixels pixel" width="56" height="56" data-snail="'+pose+'" role="img" aria-label="蝸牛大王"></canvas>';
+  if(id==='B-1')return pose==='normal'?sprite('SNAIL_KING','idle',true,'蝸牛大王'):sprite('SNAIL_KING',pose==='defeated'?'defeat':'flee',false,'蝸牛大王');
   if(id==='B-3')return wrap('<ellipse cx="150" cy="199" rx="93" ry="12" fill="#000" opacity=".2"/><path d="M147 198C31 173 250 117 142 49M142 163C82 175 42 135 50 76M158 143C231 152 263 91 246 46" fill="none" stroke="#538749" stroke-width="18" stroke-linecap="round"/><path d="M109 61Q102 14 148 8Q190 19 185 67Q213 99 180 122Q148 151 118 121Q84 97 109 61Z" fill="#71a451" stroke="#385c37" stroke-width="4"/><path d="M121 77L142 88L120 92M178 77L157 88L179 92" stroke="#2b4933" stroke-width="5" fill="#f5efc2"/><path d="M134 108Q148 97 165 108" stroke="#324c31" stroke-width="5" fill="none"/>'+leaf(51,95,-30,.9,'#7eab5b',false,false,false)+leaf(242,88,30,.9,'#7eab5b',false,false,false)+leaf(148,34,0,.65,'#8cb35b',false,false,false));
   return wrap('<ellipse cx="150" cy="200" rx="104" ry="12" fill="#000" opacity=".2"/><path d="M45 49Q122 -4 229 37Q299 69 240 116Q213 140 172 132Q230 177 83 199Q143 154 69 130Q-7 98 45 49Z" fill="#a4c5d2" stroke="#557e90" stroke-width="4"/><path d="M28 68Q119 32 223 67M46 95Q149 60 268 93M93 135Q170 162 135 182" fill="none" stroke="#e7f4f6" stroke-width="10" stroke-linecap="round"/><path d="M105 68L131 83L107 94M201 68L175 83L200 94" stroke="#3e5d6a" stroke-width="6" fill="none"/><path d="M138 111Q152 103 168 113" stroke="#3e5d6a" stroke-width="5" fill="none"/>'+flower(35,160,.7)+flower(264,145,.65));
  }
- return {plant,boss,actor,mount};
+ return {plant,boss,actor,mount,react};
 })();

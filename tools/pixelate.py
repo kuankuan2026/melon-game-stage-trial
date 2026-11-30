@@ -203,6 +203,7 @@ def main(spec_path):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sprites = {}
+    anims = {}
     cell = None
     for pose, cfg in spec.get("poses", {}).items():
         idx = mark_background(to_index(Image.open(src_dir / cfg["src"])))
@@ -240,6 +241,7 @@ def main(spec_path):
         for key, _ in seq:
             if key not in used:
                 used.append(key)
+        anims[anim] = [[f"{anim}_{k}", d] for k, d in seq]
         for i, key in enumerate(used):
             to_image(named[key]).save(out_dir / f"{anim}_{i}_{key}.png")
             sprites[f"{anim}_{key}"] = named[key]
@@ -275,6 +277,9 @@ def main(spec_path):
         lines += [f"    '{row}'," for row in to_rows(g)]
         lines.append("  ],")
     lines.append("};")
+    # 動畫播放順序：[[格名, 毫秒], ...]，遊戲依序循環
+    lines.append(f"const {var}_ANIMS = {json.dumps(anims, ensure_ascii=False)};")
+    lines.append(f"globalThis.{var} = {var}; globalThis.{var}_PALETTE = {var}_PALETTE; globalThis.{var}_ANIMS = {var}_ANIMS;")
     (out_dir / f"{name}.js").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"輸出：{out_dir}/")
 
