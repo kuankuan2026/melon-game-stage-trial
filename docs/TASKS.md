@@ -5,7 +5,7 @@
 > 負責：Claude Code（主負責、審查合併）、Antigravity（小功能、Bug、補測試、寫轉檔設定，冠冠電腦上跑）、Codex（長任務：大批測試、測試基礎建設、不改行為的重構；分支 codex/任務編號）、Gemini（美術草稿）、ChatGPT（美術定稿）、冠冠（確認）。
 > 規則：一個任務一個負責；Antigravity 每個任務開獨立分支 ag/任務編號；同一個檔案不能兩邊同時改；還沒經冠冠確認的設計不寫進正式規格。
 
-最後更新：2026-12-01（新增 D 區 Codex 長任務 T40、T41、T42，第一批派工 CX01）
+最後更新：2026-12-01（新增 D 區 Codex 長任務；CX01 只派 T40，T41 取消，額度留給玩法改版）
 
 ## 現況（2026-11-29 讀 repo 整理）
 
@@ -65,8 +65,8 @@
 | 編號 | 任務 | 負責 | 狀態 | 前置 |
 |---|---|---|---|---|
 | T40 | 瀏覽器自動試玩測試（Playwright）：手機尺寸 390×844 從首頁玩完三關，console 不能有錯誤，存讀檔中途重整可接續；加 GitHub Actions 在每個 PR 自動跑 `node --test` 和這套試玩。只新增檔案（`tests/e2e/`、`package.json`、`.github/workflows/test.yml`、`playwright.config.js`），不改遊戲程式 | Codex | 待派工（CX01） | 無 |
-| T41 | 補單元測試：`game.js` 狀態機（`?debug=1` 的 `StageTest`：開局、各階段工作、`settleScore`、`classify`、`makeBags`、頭目、補救、過關結算）和 `mini.js` 各小遊戲的計分與結束條件。只新增 `tests/*.test.js`，發現的 Bug 寫進 `docs/QA_T41.md` 不修 | Codex | 待派工（CX01） | 無 |
-| T42 | 重構：把 `game.js` 裡的純計算（數值變化、計分、著果判定、存檔修補）抽成 `gameLogic.js`，畫面與事件留在 `game.js`；行為完全不變，T40、T41 全過才算完成。為 T30 數值重寫鋪路 | Codex | 待確認（T40、T41 合併後再派） | T40、T41 |
+| T41 | 補單元測試：`game.js` 狀態機（`?debug=1` 的 `StageTest`：開局、各階段工作、`settleScore`、`classify`、`makeBags`、頭目、補救、過關結算）和 `mini.js` 各小遊戲的計分與結束條件。只新增 `tests/*.test.js`，發現的 Bug 寫進 `docs/QA_T41.md` 不修 | Codex | 取消（12/1 冠冠選：額度留給玩法實作，玩法定了再補） | 無 |
+| T42 | 重構：把 `game.js` 裡的純計算（數值變化、計分、著果判定、存檔修補）抽成 `gameLogic.js`，畫面與事件留在 `game.js`；行為完全不變，T40、T41 全過才算完成。為 T30 數值重寫鋪路 | Codex | 待確認（玩法改版提案選完再看要不要做，可能跟玩法實作撞 game.js 而取消） | T40 |
 
 ## 完成紀錄
 
