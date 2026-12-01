@@ -49,3 +49,7 @@
 - **分支規則**：Antigravity 每個任務從最新 `main` 開獨立分支 `ag/<任務編號>`（例如 `ag/T03-readme`），同一個檔案不同時由兩邊修改。
 - **自動轉點陣**：在非 `main` 分支更新 `art-src/` 並推送後，由 GitHub Actions（`.github/workflows/pixelate.yml`）自動執行轉點陣並將 `art-out/` commit 回該分支。
 - **審查與合併**：所有變更開 Pull Request 到 `main`，由 Claude Code 審查合併。
+
+## 怎麼跑測試
+- 單元測試：在 repo 根目錄執行 `node --test`。
+- 瀏覽器測試（需 Python 3）：`npm ci && npx playwright install chromium && npm run test:e2e`。
