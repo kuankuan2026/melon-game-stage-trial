@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const gameDataCode = fs.readFileSync(path.join(ROOT, 'gameData.js'), 'utf8');
+const currentVersion = vm.runInNewContext(gameDataCode + "\nStageData.version");
 const gameCode = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8');
 
 function createStorage(initial = {}, { throwOnGet = false, throwOnSet = false } = {}) {
@@ -152,7 +153,7 @@ test('localStorage 存了舊版 version 存檔時，安全忽略並回傳 null',
 
 test('同版本缺少 leafSize 的舊結構存檔可正常遷移並清除過時欄位', () => {
   const legacySave = {
-    version: 'stage-trial-1',
+    version: currentVersion,
     stage: 0,
     season: 1,
     cultivar: 0,
@@ -210,11 +211,11 @@ test('正常開局存檔後可透過 resume 讀回，且 playing 狀態會退回
 
 test('同版本但缺少或損壞 stageResults／log 的殘缺存檔會安全回傳 null，不拋出錯誤', () => {
   const brokenSaves = [
-    { version: 'stage-trial-1' },
-    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period' },
-    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: null, log: [] },
-    { version: 'stage-trial-1', stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: [], log: 'not-array' },
-    { version: 'stage-trial-1', stage: 99, season: 1, cultivar: 0, view: 'period', stageResults: [], log: [] },
+    { version: currentVersion },
+    { version: currentVersion, stage: 0, season: 1, cultivar: 0, view: 'period' },
+    { version: currentVersion, stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: null, log: [] },
+    { version: currentVersion, stage: 0, season: 1, cultivar: 0, view: 'period', stageResults: [], log: 'not-array' },
+    { version: currentVersion, stage: 99, season: 1, cultivar: 0, view: 'period', stageResults: [], log: [] },
   ];
   for (const obj of brokenSaves) {
     const storage = createStorage({ 'zhirisheng.stage-trial.v1': JSON.stringify(obj) });
@@ -226,7 +227,7 @@ test('同版本但缺少或損壞 stageResults／log 的殘缺存檔會安全回
 
 test('主存檔有效但 checkpoint 殘缺時，會清除壞掉的 checkpoint 而不當掉', () => {
   const saveWithBadCheckpoint = {
-    version: 'stage-trial-1',
+    version: currentVersion,
     stage: 0,
     season: 1,
     cultivar: 0,
@@ -238,7 +239,7 @@ test('主存檔有效但 checkpoint 殘缺時，會清除壞掉的 checkpoint �
     stageResults: [],
     log: [],
     view: 'period',
-    checkpoint: { version: 'stage-trial-1' },
+    checkpoint: { version: currentVersion },
   };
   const storage = createStorage({ 'zhirisheng.stage-trial.v1': JSON.stringify(saveWithBadCheckpoint) });
   const { api } = bootGame(storage);

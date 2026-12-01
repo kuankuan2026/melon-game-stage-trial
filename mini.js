@@ -186,7 +186,7 @@ function marketRound(m){
   if(m.kind==='M-12'){
     const q=daily.market.seedQuestions[r];m.photo=q.image;m.labels=q.options;m.answer=q.answer;m.prompt='這是哪種作物的種子？';
   }
-  m.limit=m.delay+Math.round(D.job.seconds*1000/j.questions);
+  m.limit=m.delay+Math.round(m.duration/j.questions);
 }
 function marketView(m){
   const j=D.jobs.find(j=>j.id===m.kind),hidden=Date.now()-m.started<m.delay;
@@ -414,10 +414,10 @@ function hit(slot) {
  }
  function start(hostEl,spec,onDone){
    stop();host=hostEl;done=onDone;
-   if(spec.job){startJob(spec.job);return}
+   if(spec.job){startJob(spec.job,spec.seconds);return}
    const [kind,mode]=spec.mode.split('/');
    const base=kind==='feed'&&mode==='timing'?rules.pourAttempts:rules.targets[mode]||1,goal=(spec.hp?Math.max(1,Math.round(base*spec.hp/rules.bossBase)):base)+(mode==='flash'?spec.extra||0:0);
-   const duration=spec.hp?rules.bossSeconds:rules.seconds*rules.difficultyTime[(spec.difficulty||3)-1];
+   const duration=spec.seconds??(spec.hp?rules.bossSeconds:rules.seconds*rules.difficultyTime[(spec.difficulty||3)-1]);
    g={kind,mode,title:spec.title,hint:spec.hint,label:spec.label||spec.title,gameStage:spec.stage??0,variant:spec.variant||0,context:{id:'pest'+(spec.variant%3||0),value:1},goal,duration,green:spec.green||.14,hp:spec.hp||0,extra:spec.extra||0,sequence:kind==='vine'&&['trail','order'].includes(mode)?bottomUpSequence():sequence(),start:Date.now(),elapsed:0,lastVisualHit:0,hit:0,miss:0,marks:[],stage:0,values:[0,0,0],knob:.5,player:[.5,.82],shots:[],hazards:[],nextShot:0,nextHazard:0,frame:0,goodTime:0,totalTime:0,power:1,falling:[],nextDrop:0,poisonDrops:0,attempts:0,heal:0};
    state.daily.arc=g;
    host.innerHTML=(g.hp?'<div class="fight-portrait">'+StageArt.boss(kind==='snail'?'B-1':kind==='bud2'?'B-3':'B-5')+'</div><div class="fightStatus"><div class="hp"><i id="fightHp"></i></div><span id="fightHpText">'+g.hp+' HP</span></div>':'')+'<div class="arcStatus"><b id="arcClock"></b><b id="arcScore"></b></div><canvas id="farmCanvas" width="360" height="320" aria-label="'+escapeHTML(spec.title)+'"></canvas><p id="arcToast" aria-live="polite"></p>';
@@ -430,7 +430,7 @@ function hit(slot) {
    host.querySelectorAll('[data-slot]').forEach(b=>{if(m.kind==='M-2')b.onclick=()=>hit(Number(b.dataset.slot));else{let y;b.onpointerdown=e=>{y=e.clientY;b.setPointerCapture(e.pointerId)};b.onpointerup=e=>{if(y-e.clientY>12)hit(Number(b.dataset.slot))};b.onkeydown=e=>{if(e.key==='Enter')hit(Number(b.dataset.slot))}}});
  }
  function finishMini(){const m=state.mini;if(!m)return;const j=D.jobs.find(x=>x.id===m.kind);let ratio=m.kind==='M-11'?m.cells.length/16:j.questions?m.done/j.questions-m.mistakes*D.job.penalty:m.done/T.targets-m.mistakes*D.job.penalty;finish(100*clamp(ratio,0,1))}
- function startJob(id){jobCache={};state.mini={kind:id,duration:D.job.seconds*1000,start:Date.now(),index:0,done:0,mistakes:0,taps:0};if(D.jobs.find(x=>x.id===id)?.questions)marketRound(state.mini);render();miniTimer=setInterval(miniWave,80)}
+ function startJob(id,seconds){jobCache={};state.mini={kind:id,duration:(seconds??D.job.seconds)*1000,start:Date.now(),index:0,done:0,mistakes:0,taps:0};if(D.jobs.find(x=>x.id===id)?.questions)marketRound(state.mini);render();miniTimer=setInterval(miniWave,80)}
  function stop(){cancelAnimationFrame(frame);clearInterval(miniTimer);held=false;g=null;state.mini=null;done=null}
  return {start,stop,jobNames:Object.fromEntries(D.jobs.map(j=>[j.id,j.name]))};
 })();
