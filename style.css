@@ -96,3 +96,16 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .goals,.recap{margin:1rem 0;padding:1rem;border:2px solid currentColor;border-radius:.6rem;background:#fff8df}
 .goals ul,.recap ul{padding-left:1.4rem}
 .stageStars{color:#754900;letter-spacing:.15em}
+
+.soundBar{position:sticky;top:0;z-index:5;max-width:540px;margin:auto;height:0;text-align:right;pointer-events:none}
+#soundToggle{pointer-events:auto;min-height:44px;min-width:44px;width:auto;margin:4px;padding:4px;background:#fff4cc;color:#332b18;line-height:1}
+#app{padding-top:54px}
+.gestureDemo{padding:16px;background:#fff8df;border:2px solid #342e1e;border-radius:10px}
+.gestureDemo h2,.gestureDemo p{margin:0 0 8px}
+.gestureBoard{position:relative;height:155px;overflow:hidden;border-radius:8px;background:#e3edcf;margin:12px 0}
+.gestureBoard svg{width:100%;height:100%}
+.gestureBoard polyline{fill:none;stroke:#56814b;stroke-width:2;stroke-dasharray:3 2}
+.gestureBoard circle{fill:#3e6946}
+.gestureBoard text{fill:white;text-anchor:middle;font:bold 6px sans-serif}
+.demoFinger{position:absolute;font:30px/1 sans-serif;margin-left:-9px;pointer-events:none}
+.gestureDemo button{display:block;margin-left:auto;min-height:44px;width:auto;padding:4px 16px}

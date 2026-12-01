@@ -27,8 +27,16 @@ const browserTest = test.extend({
 const click = (page, action) => page.locator(`#app [data-act="${action}"]`).click();
 const state = page => page.evaluate(() => StageTest.getState());
 
+async function startGame(page) {
+  await page.getByRole('button', { name: '開始種瓜' }).click();
+  await click(page, 'season:1');
+  await click(page, 'variety:0');
+}
+
 async function scoreMiniGame(page) {
   await click(page, 'play');
+  const skip = page.getByRole('button', { name: '跳過', exact: true });
+  if (await skip.isVisible()) await skip.click();
   await expect(page.locator('#farmCanvas')).toBeVisible();
   // Stop the timer before delivering a deterministic score to the normal result handler.
   await page.evaluate(() => {
@@ -92,7 +100,7 @@ async function captureStage(page, number, testInfo) {
 browserTest('手機從首頁玩完三關，第二關小遊戲中途重新整理後接續', async ({ page }, testInfo) => {
   await page.goto('/index.html?debug=1');
   await expect(page.getByRole('heading', { name: '今天來種瓜' })).toBeVisible();
-  await page.getByRole('button', { name: '開始種瓜' }).click();
+  await startGame(page);
 
   await test.step('第一關：幼苗期', async () => {
     await click(page, 'next');
@@ -150,7 +158,7 @@ browserTest('手機從首頁玩完三關，第二關小遊戲中途重新整理�
 for (const kind of ['非 JSON', '舊版本']) {
   browserTest(`localStorage 存檔為${kind}時仍可從首頁開始新遊戲`, async ({ page }) => {
     await page.goto('/index.html?debug=1');
-    await click(page, 'begin');
+    await startGame(page);
     await page.evaluate(kind => {
       const { saveKey } = StageData;
       const save = JSON.parse(localStorage.getItem(saveKey));
@@ -161,7 +169,7 @@ for (const kind of ['非 JSON', '舊版本']) {
     await page.reload();
     await expect(page.getByRole('heading', { name: '今天來種瓜' })).toBeVisible();
     await expect(page.getByRole('button', { name: '繼續上次試玩' })).toHaveCount(0);
-    await page.getByRole('button', { name: '開始種瓜' }).click();
+    await startGame(page);
     await expect(page.getByRole('heading', { name: '幼苗期' })).toBeVisible();
     expect(await page.evaluate(() => {
       const { saveKey, version } = StageData;
@@ -170,3 +178,39 @@ for (const kind of ['非 JSON', '舊版本']) {
     })).toBe(true);
   });
 }
+
+browserTest('首次掃過與依序點選先示範，跳過或播完才開始，重新整理記得模式與靜音', async ({ page }, testInfo) => {
+  await page.goto('/index.html?debug=1');
+  await page.getByRole('button', { name: '關閉音效' }).click();
+  await startGame(page);
+  await click(page, 'next');
+  await click(page, 'bag:0');
+  await click(page, 'play');
+  const demo = page.getByRole('region', { name: '操作示範' });
+  const canvas = page.locator('#farmCanvas');
+  async function capture(name) {
+    await expect(demo).toBeVisible();
+    await expect(canvas).toHaveCount(0);
+    await expect(page.locator('#arcClock')).toHaveCount(0);
+    await demo.scrollIntoViewIfNeeded();
+    const file = testInfo.outputPath(name + '.png');
+    await page.screenshot({ path: file });
+    await testInfo.attach(name, { path: file, contentType: 'image/png' });
+  }
+  await capture('paint');
+  await expect(canvas).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: '開啟音效' })).toBeVisible();
+  await click(page, 'resume');
+  await click(page, 'play');
+  await expect(demo).toHaveCount(0);
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => { StageMini.stop(); StageTest.settleScore(100); });
+  await click(page, 'afterFeedback');
+  await click(page, 'option:single');
+  await click(page, 'play');
+  await capture('order');
+  await page.getByRole('button', { name: '跳過', exact: true }).click();
+  await expect(demo).toHaveCount(0);
+  await expect(canvas).toBeVisible();
+});
