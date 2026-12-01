@@ -186,6 +186,7 @@ function marketRound(m){
   if(m.kind==='M-12'){
     const q=daily.market.seedQuestions[r];m.photo=q.image;m.labels=q.options;m.answer=q.answer;m.prompt='這是哪種作物的種子？';
   }
+  globalThis.StageSfx?.countdown(Infinity);
   m.limit=m.delay+Math.round(m.duration/j.questions);
 }
 function marketView(m){
@@ -202,6 +203,7 @@ function marketView(m){
   return h+note(m.prompt)+(m.photo?'<img width="180" src="'+escapeHTML(m.photo)+'" alt="種子題目">':'')+m.labels.map(btn).join('');
 }
 function marketNext(m,correct){
+  globalThis.StageSfx?.feedback(Number(correct),!correct);
   if(correct)m.done++;else m.mistakes++;
   const j=D.jobs.find(j=>j.id===m.kind);
   if(++m.index>=j.questions){finishMini();return;}
@@ -244,13 +246,16 @@ function cropGrid(m){
 }
 function missedCucumber(m,to){
   if(m.kind!=='M-2')return;
+  const previous=m.mistakes;
   for(let i=m.index;i<to;i++)if(i%4===1&&(i!==m.index||!m.picked?.length))m.mistakes++;
+  if(m.mistakes>previous)globalThis.StageSfx?.feedback(0,true);
 }
 function miniWave() {
   const m = state.mini;
   if (!m?.start) return;
   if(D.jobs.find(j=>j.id===m.kind)?.questions){
     const t=Date.now()-m.started;
+    globalThis.StageSfx?.countdown((m.limit-t)/1000);
     if(t>=m.limit){marketNext(m,false);return;}
     if(!m.revealed&&t>=m.delay){m.revealed=true;render(false);}
     const bar=document.getElementById('clock');if(bar)bar.style.width=(100*(1-t/m.limit))+'%';
@@ -259,6 +264,7 @@ function miniWave() {
   let elapsed = Date.now() - m.start,
     pct = clamp(elapsed / m.duration, 0, 1),
     wave = Math.min(T.targets + T.decoys - 1, Math.floor(pct * (T.targets + T.decoys)));
+  globalThis.StageSfx?.countdown((m.duration-elapsed)/1000);
   if (pct >= 1) {
     missedCucumber(m,T.targets+T.decoys);finishMini();
     return;
@@ -279,9 +285,11 @@ function hit(slot) {
   if(m?.start&&['M-1','M-2','homeWeed'].includes(m.kind)){
     const item=cropSlots(m).get(slot);if(!item||(m.picked||[]).includes(slot))return;
     (m.picked??=[]).push(slot);
+    const beforeDone=m.done,beforeMistakes=m.mistakes;
     if(['雜草','剛好'].includes(item)){m.done++;m.valid=(m.valid||0)+1;}
     else if(item==='過老')m.valid=(m.valid||0)+1;
     else m.mistakes++;
+    globalThis.StageSfx?.feedback(m.done-beforeDone,m.mistakes>beforeMistakes);
     persist();render(false);return;
   }
   if (!m?.start || m.hit || miniSlot(m, m.index) !== slot) return;
@@ -380,6 +388,7 @@ function hit(slot) {
    g.falling=g.falling.filter(o=>o.y<1.1);
  }
  function finish(scoreValue){
+   if(done)globalThis.StageSfx?.play('finish');
    const cb=done;done=null;cancelAnimationFrame(frame);clearInterval(miniTimer);held=false;g=null;state.mini=null;if(cb)cb(clamp(Math.round(scoreValue),0,100));
  }
  function tick(){
@@ -387,6 +396,8 @@ function hit(slot) {
    if(g.mode==='balance'){g.knob=clamp(g.knob+dt*.10*Math.sin(t*(1.4+g.variant*.09)+g.variant+.7),0,1);g.totalTime+=dt;if(Math.abs(g.knob-waterTarget(g,t))<=targetWidth(g))g.goodTime+=dt;}
    if(g.mode==='plane')flyFrame(g,t,dt);
    if(g.mode==='catch')fallingFrame(g,t,dt);
+   globalThis.StageSfx?.feedback(Math.max(0,g.hit-g.lastVisualHit),g.miss>(g.lastVisualMiss||0),!!g.hp);
+   globalThis.StageSfx?.countdown(g.duration-t);
    if(t>=g.duration||g.hit>=g.goal||(g.kind==='feed'&&g.mode==='timing'&&g.attempts>=rules.pourAttempts)){finish(score(g));return}
    if(custom.has(g.mode))drawCustom(g,t);else drawArc(g,t);
    let el=document.getElementById('arcClock');if(el)el.textContent='剩 '+Math.ceil(g.duration-t)+' 秒';
@@ -431,6 +442,6 @@ function hit(slot) {
  }
  function finishMini(){const m=state.mini;if(!m)return;const j=D.jobs.find(x=>x.id===m.kind);let ratio=m.kind==='M-11'?m.cells.length/16:j.questions?m.done/j.questions-m.mistakes*D.job.penalty:m.done/T.targets-m.mistakes*D.job.penalty;finish(100*clamp(ratio,0,1))}
  function startJob(id,seconds){jobCache={};state.mini={kind:id,duration:(seconds??D.job.seconds)*1000,start:Date.now(),index:0,done:0,mistakes:0,taps:0};if(D.jobs.find(x=>x.id===id)?.questions)marketRound(state.mini);render();miniTimer=setInterval(miniWave,80)}
- function stop(){cancelAnimationFrame(frame);clearInterval(miniTimer);held=false;g=null;state.mini=null;done=null}
+ function stop(){globalThis.StageSfx?.reset();cancelAnimationFrame(frame);clearInterval(miniTimer);held=false;g=null;state.mini=null;done=null}
  return {start,stop,jobNames:Object.fromEntries(D.jobs.map(j=>[j.id,j.name]))};
 })();

@@ -294,6 +294,7 @@ function settleScore(score){
    s.fruit=Math.random()*100<s.setChance;
    detail=s.fruit?'花坐住了！':'花掉了，瓜沒坐住。';
   }
+  if(score>=R.bossWin)globalThis.StageSfx?.play('bossDefeat');
   const record=note(id,title,s.taskBefore,score,detail);s.result={title,score,detail,changes:record.changes};screen('bossOutcome');return;
  }
  const record=note(id,title,s.taskBefore,score,detail);s.result={title,score,detail:detail||'這一步做完了，看看植株的變化。',changes:record.changes};screen('feedback');
@@ -338,6 +339,7 @@ function stageEnd(){
  const stage=D.stages[s.stage],before=s.stageStart,after=measure(),changes={};for(const k in after)if(after[k]!==before[k])changes[k]=round(after[k]-before[k]);
  s.stageResults.push({name:stage.name,changes,...scoreGoals(stage.goals,s)});
  s.cap=capFor(stage.cap);if(s.stage===1){s.flags.autoTop=R.autoTopScore}
+ globalThis.StageSfx?.play('clear');
  screen('stageEnd');
 }
 function advanceStage(){
@@ -492,7 +494,7 @@ function render(){
  if(s.view==='period')h+=heading('第 '+(s.stage+1)+' 關',stage.name)+field()+speech('guaji',stage.text)+goalList(stage)+htmlButton('開始這個階段','next');
  else if(s.view==='task')h+=field()+taskView();
  else if(s.view==='ready'||s.view==='playing'){
-  let spec=s.spec,repeat=seen['help:'+spec.mode];
+  let spec=s.spec,repeat=seen['help:'+(globalThis.StageSfx?.modeKey(spec)??spec.mode)]||(!spec.job&&seen['help:'+spec.mode]);
   h+=heading(stage.name,spec.title)+(repeat?p(spec.hint.split('。')[0]+'。'):p(spec.hint))+htmlButton('開始','play')+'<div id="miniHost"></div>';
  }else if(s.view==='feedback'){
   h+=heading('工作結算',s.result.title)+(s.result.score!=null?'<div class="score">'+s.result.score+' 分</div>':'')+changes(s.result.changes)+praise(s.result.score??0)+lesson(s.result.detail)+htmlButton('繼續','afterFeedback');
@@ -556,9 +558,14 @@ function renderDebug(){
 }
 function play(){
  app.dataset.screen='playing';
- if(!s.spec)return;markSeen('help:'+s.spec.mode);s.view='playing';save();
+ if(!s.spec)return;
+ const spec=s.spec,key='help:'+(globalThis.StageSfx?.modeKey(spec)??spec.mode);
+ const repeat=seen[key]||(!spec.job&&seen['help:'+spec.mode]);
+ s.view='playing';save();
  app.innerHTML=header()+(s.spec.job?'':heading(D.stages[s.stage].name,s.spec.title))+'<div id="miniHost"></div>';
- StageMini.start(document.getElementById('miniHost'),s.spec,settleScore);
+ const host=document.getElementById('miniHost');
+ const start=()=>{markSeen(key);StageMini.start(host,spec,settleScore)};
+ if(globalThis.StageSfx)StageSfx.demo(host,spec,repeat,start);else start();
 }
 function action(id){
  const [cmd,arg]=id.split(':');
@@ -578,6 +585,7 @@ function action(id){
  else if(cmd==='rescueYes')rescue(true);else if(cmd==='rescueNo')rescue(false);
  else if(cmd==='download'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.href=url;a.download='stage-trial-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 }
+document.addEventListener('click',e=>{if(e.target.closest('button:not(#soundToggle):not(:disabled)'))globalThis.StageSfx?.play('click')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&!b.closest('#miniHost'))action(b.dataset.act)});
 if(debug){const c=q.get('cultivar'),season=q.get('season');if(c!==null){const n=D.cultivars.findIndex(x=>x[0]===c);setup.cultivar=n>=0?n:clamp(Number(c)||0,0,D.cultivars.length-1)}if(season!==null){let i=D.seasons.findIndex(x=>x[0]===season);setup.season=i>=0?i:clamp(Number(season)||0,0,D.seasons.length-1)}}
 if(debug)globalThis.StageTest={scoreGoals,reviewChoices,miniSettings,makeBags,classify,getState:()=>copy(s),action,settleScore,begin,setup,restore};
