@@ -89,3 +89,10 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-delay:0s!important}}
 
 @media(max-width:380px){.game-lineup{margin-inline:-7px;gap:2px}}
+
+.seasonGrid,.cultivarGrid{display:grid;gap:.65rem;margin:1rem 0}
+.seasonGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cultivarCard{display:grid;gap:.3rem;text-align:left;padding:.75rem}
+.goals,.recap{margin:1rem 0;padding:1rem;border:2px solid currentColor;border-radius:.6rem;background:#fff8df}
+.goals ul,.recap ul{padding-left:1.4rem}
+.stageStars{color:#754900;letter-spacing:.15em}

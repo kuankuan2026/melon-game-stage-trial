@@ -1,6 +1,6 @@
 /* 1124b｜階段關卡、施肥小遊戲；全部為遊戲模擬值 */
 const D = globalThis.StageData = {
-  version: 'stage-trial-1',
+  version: 'stage-trial-2',
   saveKey: 'zhirisheng.stage-trial.v1',
   rules: {
     coins:1000, // 預算與收支 B-1
@@ -48,6 +48,7 @@ const D = globalThis.StageData = {
     artResultNodes:[11,15], // 美術安裝：由下往上的展示節位，日後改為玩家選擇
     virusVisible:40, // 階段關卡 95 列：病毒顯示門檻暫定
     targets:{paint:9,slice:5,avoid:5,memory:4,order:5,trail:5,timing:4,find:3,scale:2,balance:7,plane:10,flash:6,cut:4,wire:5,catch:6},
+    stageDifficulty:[1.4,1.2,1], // 暫定：依關卡放寬綠區與作答時間
     difficultyTime:[1.1,1.05,1,.95,.9], // 品種難度 1～5；暫定
     seasonsGreen:[.13,.14,.14,.14,.14,.13,.12,.14], // 63列；暫定
     vineForms:['trail','timing','order','find','balance'], // 3-1
@@ -82,9 +83,12 @@ const D = globalThis.StageData = {
     ['可以','最適合','可以','勉強','勉強','可以','勉強','不行']
   ],
   stages:[
-    {id:'ST-1',name:'幼苗期',text:'苗剛種下去，根還沒抓住土。這時候最怕根長不好，還有晚上出來啃苗的蝸牛。',hint:'剛定植，根還沒抓住土。',fixed:['1-1','1-2'],boss:'B-1',cap:1},
-    {id:'ST-3',name:'抽藤期',text:'藤一直往上爬，側芽到處冒，花芽也開始準備了。',hint:'藤往上爬、花芽在準備。',fixed:['3-1','3-2','3-3'],boss:'B-3',cap:2},
-    {id:'ST-5',name:'授粉期',text:'雌花開了，要讓瓜坐得住。花期就這幾天，錯過就沒了。',hint:'雌花開了，要坐果。',fixed:['5-1','5-2','5-3'],boss:'B-5',cap:4}
+    {id:'ST-1',name:'幼苗期',text:'苗剛種下去，根還沒抓住土。這時候最怕根長不好，還有晚上出來啃苗的蝸牛。',hint:'剛定植，根還沒抓住土。',fixed:['1-1','1-2'],boss:'B-1',cap:1,
+     goals:[{key:'root',min:60,label:'根系'},{key:'leaves',min:4,label:'葉片數'},{key:'boss',min:1,label:'擊敗本關頭目'}] /* 目標門檻暫定 */},
+    {id:'ST-3',name:'抽藤期',text:'藤一直往上爬，側芽到處冒，花芽也開始準備了。',hint:'藤往上爬、花芽在準備。',fixed:['3-1','3-2','3-3'],boss:'B-3',cap:2,
+     goals:[{key:'leaves',min:12,label:'葉片數'},{key:'vigor',min:25,label:'生長勢'},{key:'boss',min:1,label:'擊敗本關頭目'}] /* 目標門檻暫定 */},
+    {id:'ST-5',name:'授粉期',text:'雌花開了，要讓瓜坐得住。花期就這幾天，錯過就沒了。',hint:'雌花開了，要坐果。',fixed:['5-1','5-2','5-3'],boss:'B-5',cap:4,
+     goals:[{key:'root',min:60,label:'根系'},{key:'fruit',min:1,label:'成功著果'},{key:'boss',min:1,label:'擊敗本關頭目'}] /* 目標門檻暫定 */}
   ],
   work:{
     '1-1':['施肥（基肥）','FZ-1'], '1-2':['定植','seed/order','依編號把苗放進穴位','root'], // 1-1、1-2
