@@ -83,6 +83,10 @@ select{width:100%;background:#FFFFFF;color:#1A1A1A}
 @keyframes escape{to{transform:translateX(230%);opacity:0}}
 .arcStatus{justify-content:space-between;padding:5px 0}
 #farmCanvas{display:block;width:100%;height:auto;touch-action:none;border:2px solid #1A1A1A;image-rendering:pixelated}
+.batch-mini .arcStatus{padding:8px 0;gap:12px}
+.batch-mini .arcStatus b:nth-child(2){color:#5E4528}
+.batch-mini #batchMessage{min-height:3em;margin:0;padding:3px 0;line-height:1.4}
+.batch-mini #farmCanvas{margin-top:4px;user-select:none}
 .grid,.packGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.packGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile,.packGrid button{touch-action:none;min-height:65px;background:#DDECB3;color:#1A1A1A;margin:0}.tile.empty,.packShape{background:#FFF4CC;color:#1A1A1A}.packShape{text-align:center;padding:5px}
 details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}

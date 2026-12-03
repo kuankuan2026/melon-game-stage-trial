@@ -47,14 +47,14 @@ const D = globalThis.StageData = {
     artSmallLeaf:.85, artLargeLeaf:1.1, // 美術安裝：大小葉顯示門檻（暫定）
     artResultNodes:[11,15], // 美術安裝：由下往上的展示節位，日後改為玩家選擇
     virusVisible:40, // 階段關卡 95 列：病毒顯示門檻暫定
-    targets:{paint:9,slice:5,avoid:5,memory:4,order:5,trail:5,timing:4,find:3,scale:2,balance:7,plane:10,flash:6,cut:4,wire:5,catch:6},
+    targets:{paint:9,slice:4,avoid:5,memory:4,order:5,trail:5,timing:4,find:3,scale:2,balance:7,plane:10,flash:6,cut:2,wire:5,catch:6},
     stageDifficulty:[1.4,1.2,1], // 暫定：依關卡放寬綠區與作答時間
     difficultyTime:[1.1,1.05,1,.95,.9], // 品種難度 1～5；暫定
     seasonsGreen:[.13,.14,.14,.14,.14,.13,.12,.14], // 63列；暫定
     vineForms:['trail','timing','order','find','balance'], // 3-1
     pruneForms:['slice','memory','order','find'], // 3-2
     tipForms:['cut','order'], // 5-2
-    weedForms:['find','slice','paint','avoid','trail'], // C-3
+    weedForms:['find','order','paint','avoid','trail'], // C-3：原 slice 改為依序點除
     jobIds:['M-1','M-2','M-6','M-7','M-8','M-9','M-10','M-11'], // C-5
   },
   // 品種 A、D、I、J、K欄；不包含真實品種名
@@ -114,7 +114,7 @@ const D = globalThis.StageData = {
     multipliers:[[90,1.5],[60,1],[0,.5]],
     allRatios:[['幼苗期',1,1],['生長期',.4,1.2],['抽藤期',.35,1],['授粉期',.3,1],['膨大期',.3,1.4],['硬化期',.35,1.8],['縱網期',.45,2.2],['橫網期',.45,2.6],['入甜期',.45,3]],
     'FZ-1':{ratio:[1,1],bounds:[[.85,1.15],[.85,1.15]],gain:{root:6},classic:{root:-6},mode:'lime/paint',title:'翻土拌肥',hint:'手指掃過畦面，把肥料拌進土裡。',lesson:'基肥三要素差不多一樣多就好，其中磷幫忙發根；磷在土裡不太會跑，所以要在種之前拌進土裡。'}, // FZ-1
-    'FZ-3':{ratio:[.35,1],bounds:[[.30,.40],[.85,1.15]],gain:{vigor:6},classic:{disease:6,set:-10},mode:'feed/scale',title:'秤肥配重',hint:'選 1、2、4 單位勺，湊到目標重量再送出。',lesson:'這時候氮的比例是全場最高，但只下氮肥會徒長、節間拉長。'}, // FZ-3
+    'FZ-3':{ratio:[.35,1],bounds:[[.30,.40],[.85,1.15]],gain:{vigor:6},classic:{disease:6,set:-10},mode:'feed/scale',title:'秤肥配重',hint:'空碗先去皮，拖整勺入碗、點半勺微調，再送秤。',lesson:'這時候氮的比例是全場最高，但只下氮肥會徒長、節間拉長。'}, // FZ-3
     'FZ-4':{ratio:[.3,1],bounds:[[.26,.35],[.85,1.15]],gain:{set:10},classic:{set:-20},mode:'feed/timing',title:'倒肥停手',hint:'指針落在綠區時按下停手，共 4 次。',lesson:'開花時要把氮壓下來，不然養分都跑去長葉子，花容易掉。'} // FZ-4
   },
   bosses:{
