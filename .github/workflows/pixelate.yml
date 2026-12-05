@@ -8,6 +8,8 @@ on:
     paths:
       - "art-src/**"
       - "tools/pixelate.py"
+      - "tools/asf_clips.py"
+      - "tools/asf/**"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow numpy
+      - run: pip install pillow numpy scipy
+      # T60：影片動畫用 agent-sprite-forge（固定版本見 tools/asf/VERSION）；ubuntu-latest 內建 ffmpeg
+      - run: bash tools/asf/fetch.sh
       - name: 轉換所有角色
         run: |
           for spec in art-src/*/sprite.json; do

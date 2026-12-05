@@ -1,0 +1,9 @@
+這是 knockout 動作的 Veo 素材包（snail_king）。
+
+1. 開 Gemini 新對話，選「影片」（Veo）。
+2. 上傳這個資料夾的 input.png（洋紅底那張）當起始畫面。
+3. 把 prompt.txt 全文貼上送出。影片要 16:9 橫的。
+4. 下載影片，改名成 knockout.mp4，放進 repo 的 art-src/A12_snail/clips/，推到分支（不要推 main）。
+   GitHub Actions 會自動轉成逐格點陣，看 art-out/snail_king/preview.png 和 knockout.gif。
+
+不滿意可以重生一支覆蓋同一個檔名；一支影片只吃一次 Veo 額度。
