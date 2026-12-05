@@ -25,9 +25,19 @@
 | `poses` | 單張姿勢：`{"名稱": {"src": "檔名", "flip": false}}` |
 | `animations` | 分格動畫：`strip` 分格圖、`frames` 格數、`base` 當底的格、`patches` 從其他格借的區塊（`rows`、`cols` 是點陣座標，`as` 是新格名稱）、`bob` 自動產生上下移 1 格的 `down`／`up`、`sequence` 播放順序與毫秒 |
 | `touchups` | 手修：`{"姿勢或動畫格名": [[x, y, "色盤字元"]]}` |
+| `clips` | 影片動畫（T60）：`{"動作": {"from": "姿勢", "template": "attack/hurt/defeat/idle…", "facing": "left", "subject": "英文角色描述", "motion": "英文動作描述", "count": 4, "ms": 120, "loop": "oneshot/cycle"}}`。影片放 `clips/<動作>.mp4`；有影片就取代同名的分格動畫 |
+
+## 影片動畫（T60，agent-sprite-forge）
+AI 分格每格長得不一樣（蝸牛大王 A12c 就是這樣），所以攻擊、打倒、逃走這類大動作改用影片讀回：
+1. `sprite.json` 加 `clips`。推上分支後，Actions 會在 `art-out/<name>/veo/<動作>/` 產生 Veo 素材包（`input.png`、`prompt.txt`、`說明.txt`）。
+2. 冠冠照 `說明.txt`：Gemini 選 Veo、上傳 `input.png`、貼 `prompt.txt`，影片要 16:9 橫的。一支動作吃一次 Veo 額度。
+3. 影片改名 `<動作>.mp4` 放進 `art-src/<資料夾>/clips/`，推上分支。Actions 用 [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)（MIT，固定版本見 `tools/asf/VERSION`）把每格影片讀回**原本姿勢圖的格子與色盤**，挑出 `count` 格，寫進 `<name>.js`。
+4. 審查看 `art-out/<name>/<動作>.gif`、`veo/<動作>/挑出的格.png`、`影片全部格.png`。挑得不好可以在 `clips` 加 `"pick": [影片格號…]` 指定。
+
+ASF 本體不放進 repo：`tools/asf/fetch.sh` 下載固定版本到 `tools/asf/cache/`（已 gitignore）。ASF 也有「生圖」功能（API 金鑰或本機 Codex/Antigravity/Grok），我們目前只用它的「讀回」工具，不吃 Claude 額度。
 
 ## 需要的環境
-Python 3 與 `pip install pillow numpy`。
+Python 3 與 `pip install pillow numpy`。用到 `clips` 另外要 ffmpeg 與 git（`scipy` 可選，裝了比較快）。
 
 ## 為什麼這樣做
 - 直接叫 AI 畫點陣：格子不規則、色彩亂，效果差。

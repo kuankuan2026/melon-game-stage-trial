@@ -34,6 +34,8 @@
 | A11 | 冠皇 GG 改（一階段、二階段） | 同上 | 待做 | A10 |
 | A12 | 蝸牛大王（登場、打倒、逃走、待機動畫），第一隻試做。原圖與待機分格已完成，第一版點陣在 `art-out/snail_king/`；攻擊 4 格已轉好（A12e，PR #14）。待手修眼睛高光 | 同上 | 進行中 | A01 |
 | A12b | 蝸牛大王對話框立繪（高解析插畫，不轉點陣）。11/29 冠冠選定 B 手繪質感，成為所有立繪的固定畫風；檔案 `assets/portraits/snail_king.png`，尚未接進遊戲 | ChatGPT | 完成（11/29） | A12 |
+| T60 | 導入 agent-sprite-forge（MIT，v0.7.0 固定版本）：`sprite.json` 的 `clips` 把 Veo 短片讀回姿勢圖的格子與色盤，變成逐格動畫，GitHub Actions 自動跑；沒有影片時自動產生 Veo 素材包。說明在 `docs/ART_PIPELINE.md` | Claude Code | 完成（12/5，待合併） | A01 |
+| A12f | 蝸牛大王影片動畫：攻擊（取代 Gemini 分格）、打倒、逃走各一支 Veo 影片。素材包在 `art-out/snail_king/veo/`，冠冠照 `說明.txt` 生影片放 `art-src/A12_snail/clips/` → Actions 轉檔 → Claude Code 審 gif。打倒、逃走接進遊戲（目前是靜態姿勢）另做 | 冠冠（Gemini Veo） | 待做 | T60 |
 | A13 | 徒長藤魔（B-3） | 同上 | 待做 | A00 |
 | A14 | 落花風妖（B-5） | 同上 | 待做 | A00 |
 | A15 | 果實與花：雌花、小瓜 | 同上 | 待做 | A00 |

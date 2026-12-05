@@ -124,5 +124,36 @@
         ]
       ]
     }
+  },
+  "clips": {
+    "attack": {
+      "from": "battle",
+      "template": "attack",
+      "facing": "left",
+      "subject": "a chubby cream-coloured snail king boss with a round green shell with a small gold star, a small gold crown between its two eye stalks, smirking",
+      "motion": "it leans back on its tail, then lunges forward and bonks with its head, then settles back with a smug smirk",
+      "count": 4,
+      "ms": 120
+    },
+    "knockout": {
+      "from": "battle",
+      "template": "defeat",
+      "facing": "left",
+      "subject": "a chubby cream-coloured snail king boss with a round green shell with a small gold star, a small gold crown between its two eye stalks, smirking",
+      "motion": "it gets hit, wobbles, its eyes turn into dizzy spirals, and it slumps down flat on the ground; it stays down",
+      "count": 4,
+      "ms": 160,
+      "loop": "oneshot"
+    },
+    "escape": {
+      "from": "battle",
+      "template": "hurt",
+      "facing": "left",
+      "subject": "a chubby cream-coloured snail king boss with a round green shell with a small gold star, a small gold crown between its two eye stalks, smirking",
+      "motion": "it panics, pulls its head half into the shell and shuffles backward a little in place, sweating; no travel away from the root",
+      "count": 4,
+      "ms": 140,
+      "loop": "cycle"
+    }
   }
 }

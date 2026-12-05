@@ -68,6 +68,13 @@ def mark_background(idx):
     return out
 
 
+def from_rgba(img):
+    """ASF 讀回的 1 倍圖 → 色盤索引（透明 → CLEAR）。顏色本來就取自姿勢圖，對色盤是一對一。"""
+    idx = to_index(img)
+    idx[np.asarray(img)[:, :, 3] < 128] = CLEAR
+    return idx
+
+
 def bbox(idx):
     ys, xs = np.where(idx != CLEAR)
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
@@ -255,6 +262,28 @@ def main(spec_path):
         for x, y, ch in fixes:
             sprites[key][y, x] = CLEAR if ch == "." else KEYS.index(ch)
         to_image(sprites[key]).save(out_dir / f"{key}.png")
+
+    # 影片動畫（T60）：sprite.json 的 clips，用 agent-sprite-forge 把 Veo 短片讀回姿勢圖的格子與色盤
+    for anim, cfg in spec.get("clips", {}).items():
+        import asf_clips  # 只有用到 clips 才需要 ffmpeg 與 ASF
+        base = cfg.get("from", next(iter(spec["poses"])))
+        sprite_png = out_dir / f"{base}.png"
+        to_image(sprites[base]).save(sprite_png)  # 含手修
+        clip = src_dir / cfg.get("clip", f"clips/{anim}.mp4")
+        if not clip.is_file():
+            asf_clips.veo_pack(sprite_png, cfg, out_dir / "veo" / anim, name, anim, src_dir.name)
+            continue
+        imgs, ms = asf_clips.read_clip(sprite_png, clip, cfg, anim, out_dir / "veo" / anim)
+        for key in [k for k, _ in anims.get(anim, [])]:  # 影片取代同名的分格動畫
+            sprites.pop(key, None)
+        grids = pad_same([from_rgba(im) for im in imgs])
+        anims[anim] = [[f"{anim}_{i}", d] for i, d in enumerate(ms)]
+        for i, g in enumerate(grids):
+            sprites[f"{anim}_{i}"] = g
+            to_image(g).save(out_dir / f"{anim}_{i}.png")
+        gif = [to_image(g, PREVIEW_SCALE, PREVIEW_BG).convert("P", palette=Image.ADAPTIVE) for g in grids]
+        gif[0].save(out_dir / f"{anim}.gif", save_all=True, append_images=gif[1:], duration=ms, loop=0, disposal=2)
+        print(f"{anim}: 影片讀回 {len(grids)} 格（{clip.name}）")
 
     # 預覽總表
     tiles = [to_image(g, PREVIEW_SCALE) for g in sprites.values()]
